@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>My Account - XFIND</title>
+    <meta name="theme-color" content="#8B0000">
+    <style>
+        :root { --header-red: #8B0000; --pink-primary: #E6007E; --pink-dark: #C4006A; --green-primary: #228B22; --gold: #FFD700; --off-white: #FFF0F5; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--off-white); min-height: 100vh; }
+        .app-shell { max-width: 480px; margin: 0 auto; min-height: 100vh; padding-bottom: 40px; }
+
+        .profile-header { background: var(--header-red); padding: 40px 20px 30px; text-align: center; position: relative; }
+        .back-btn { position: absolute; top: 14px; left: 14px; width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,0.15); border: none; color: white; font-size: 18px; cursor: pointer; }
+        .avatar { width: 80px; height: 80px; border-radius: 50%; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; font-size: 40px; margin: 0 auto 12px; border: 3px solid rgba(255,255,255,0.4); }
+        .profile-name { font-size: 20px; font-weight: 700; color: white; }
+        .role-badge { display: inline-block; background: rgba(255,255,255,0.2); color: white; font-size: 11px; font-weight: 600; padding: 4px 12px; border-radius: 20px; margin-top: 6px; text-transform: uppercase; }
+
+        .quick-actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 16px; }
+        .qa-card { background: white; border-radius: 12px; padding: 18px 14px; text-align: center; cursor: pointer; text-decoration: none; color: inherit; box-shadow: 0 1px 4px rgba(0,0,0,0.07); display: block; transition: transform 0.1s; }
+        .qa-card:active { transform: scale(0.97); }
+        .qa-icon { font-size: 28px; margin-bottom: 8px; }
+        .qa-label { font-size: 13px; font-weight: 600; color: #333; }
+        .qa-desc { font-size: 11px; color: #888; margin-top: 3px; }
+
+        .section { background: white; margin: 0 16px 12px; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,0.07); }
+        .section-title { font-size: 12px; font-weight: 700; color: #999; text-transform: uppercase; padding: 14px 16px 0; }
+        .info-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-bottom: 1px solid #f5f5f5; }
+        .info-row:last-child { border-bottom: none; }
+        .info-key { font-size: 13px; color: #777; }
+        .info-val { font-size: 13px; font-weight: 600; color: #333; max-width: 60%; text-align: right; word-break: break-word; }
+
+        .provider-status-section { margin: 0 16px 12px; background: white; border-radius: 12px; padding: 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.07); }
+        .ps-title { font-size: 12px; font-weight: 700; color: #999; text-transform: uppercase; margin-bottom: 12px; }
+        .ps-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #f5f5f5; }
+        .ps-row:last-child { border-bottom: none; }
+        .ps-key { font-size: 13px; color: #777; }
+        .ps-val { font-size: 13px; font-weight: 600; }
+        .status-live { color: var(--green-primary); }
+        .status-pending { color: var(--gold); }
+        .status-suspended { color: #c62828; }
+
+        .logout-section { margin: 16px; }
+        .logout-btn { width: 100%; padding: 14px; background: #ffebee; color: #c62828; border: none; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; }
+
+        .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(100px); background: rgba(0,0,0,0.9); color: white; padding: 12px 24px; border-radius: 30px; font-size: 14px; z-index: 500; opacity: 0; transition: all 0.3s; }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    </style>
+</head>
+<body>
+<div class="app-shell">
+
+    <div class="profile-header">
+        <button class="back-btn" onclick="window.location.href='index.html'">←</button>
+        <div class="avatar" id="avatarEl">👤</div>
+        <div class="profile-name" id="profileNameEl">Loading...</div>
+        <div class="role-badge" id="roleBadgeEl">-</div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="quick-actions" id="quickActions">
+        <!-- Rendered by JS based on role -->
+    </div>
+
+    <!-- Account Info -->
+    <div class="section">
+        <div class="section-title">Account Info</div>
+        <div class="info-row"><span class="info-key">Name</span><span class="info-val" id="infoName">-</span></div>
+        <div class="info-row"><span class="info-key">Email</span><span class="info-val" id="infoEmail">-</span></div>
+        <div class="info-row"><span class="info-key">Phone</span><span class="info-val" id="infoPhone">-</span></div>
+        <div class="info-row"><span class="info-key">Role</span><span class="info-val" id="infoRole">-</span></div>
+        <div class="info-row"><span class="info-key">Member since</span><span class="info-val" id="infoSince">-</span></div>
+    </div>
+
+    <!-- Provider Status (only for providers) -->
+    <div class="provider-status-section" id="providerStatusSection" style="display:none;">
+        <div class="ps-title">Provider Status</div>
+        <div class="ps-row"><span class="ps-key">Listing status</span><span class="ps-val" id="psStatus">-</span></div>
+        <div class="ps-row"><span class="ps-key">Payment</span><span class="ps-val" id="psPayment">-</span></div>
+        <div class="ps-row"><span class="ps-key">Total views</span><span class="ps-val" id="psViews">-</span></div>
+    </div>
+
+    <!-- Logout -->
+    <div class="logout-section">
+        <button class="logout-btn" onclick="logout()">🚪 Log Out</button>
+    </div>
+
+    <div class="toast" id="toast"></div>
+</div>
+
+<script>
+const API_URL = window.location.hostname === 'localhost'
+    ? 'http://localhost:5000/api'
+    : 'https://vibex2-production.up.railway.app/api';
+
+let token = localStorage.getItem('token');
+let user = JSON.parse(localStorage.getItem('user') || '{}');
+
+function requireAuth() {
+    if (!token || !user.id) { window.location.href = 'auth.html'; return false; }
+    return true;
+}
+
+const avatarMap = { admin: '👑', provider: '💼', client: '🙂' };
+const roleLabel = { admin: 'Administrator', provider: 'Service Provider', client: 'Client' };
+
+const actionsByRole = {
+    admin: [
+        { href: 'admin.html', icon: '👑', label: 'Admin Panel', desc: 'Manage the platform' },
+        { href: 'index.html', icon: '🏠', label: 'Browse Site', desc: 'View the directory' }
+    ],
+    provider: [
+        { href: 'dashboard.html', icon: '📊', label: 'My Dashboard', desc: 'Manage your listing' },
+        { href: 'payment.html', icon: '💳', label: 'Payment', desc: 'Registration fee' },
+        { href: 'index.html', icon: '🏠', label: 'Browse', desc: 'View all providers' },
+        { href: '#', icon: '🚪', label: 'Logout', desc: 'Sign out', onclick: 'logout()' }
+    ],
+    client: [
+        { href: 'index.html', icon: '🏠', label: 'Browse', desc: 'Find providers' },
+        { href: 'auth.html?tab=register&type=provider', icon: '⭐', label: 'Become Provider', desc: 'List your services' },
+        { href: '#', icon: '🚪', label: 'Logout', desc: 'Sign out', onclick: 'logout()' }
+    ]
+};
+
+async function loadProfile() {
+    if (!requireAuth()) return;
+
+    // Render immediately from localStorage
+    renderFromCache();
+
+    // Then fetch fresh data
+    try {
+        const res = await fetch(`${API_URL}/providers/me`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+        if (data.success && data.data) {
+            renderProviderStatus(data.data);
+        }
+    } catch (err) { /* offline or not a provider */ }
+}
+
+function renderFromCache() {
+    const role = user.role || 'client';
+    document.getElementById('avatarEl').textContent = avatarMap[role] || '👤';
+    document.getElementById('profileNameEl').textContent = user.name || 'User';
+    document.getElementById('roleBadgeEl').textContent = roleLabel[role] || role;
+
+    document.getElementById('infoName').textContent = user.name || '-';
+    document.getElementById('infoEmail').textContent = user.email || '-';
+    document.getElementById('infoPhone').textContent = user.phone || '-';
+    document.getElementById('infoRole').textContent = roleLabel[role] || role;
+    document.getElementById('infoSince').textContent = '-';
+
+    // Render quick actions
+    const actions = actionsByRole[role] || actionsByRole.client;
+    document.getElementById('quickActions').innerHTML = actions.map(a => `
+        <a href="${a.href}" class="qa-card" ${a.onclick ? `onclick="${a.onclick}; return false;"` : ''}>
+            <div class="qa-icon">${a.icon}</div>
+            <div class="qa-label">${a.label}</div>
+            <div class="qa-desc">${a.desc}</div>
+        </a>
+    `).join('');
+}
+
+function renderProviderStatus(profile) {
+    document.getElementById('providerStatusSection').style.display = 'block';
+
+    const statusEl = document.getElementById('psStatus');
+    const status = profile.status || 'pending';
+    const isVisible = profile.is_visible;
+
+    if (status === 'approved' && isVisible) {
+        statusEl.textContent = '🟢 Live';
+        statusEl.className = 'ps-val status-live';
+    } else if (status === 'suspended') {
+        statusEl.textContent = '🚫 Suspended';
+        statusEl.className = 'ps-val status-suspended';
+    } else {
+        statusEl.textContent = '⏳ Pending Approval';
+        statusEl.className = 'ps-val status-pending';
+    }
+
+    document.getElementById('psPayment').textContent = isVisible ? '✅ Paid' : '⚠️ Pending';
+    document.getElementById('psViews').textContent = profile.views ?? 0;
+}
+
+function logout() {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    window.location.href = 'index.html';
+}
+
+function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+document.addEventListener('DOMContentLoaded', loadProfile);
+</script>
+</body>
+</html>

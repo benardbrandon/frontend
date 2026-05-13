@@ -1,0 +1,162 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>XFIND - Service Directory</title>
+    <meta name="description" content="Find service providers in Uganda">
+
+    <!-- Theme Color for Mobile Browsers -->
+    <meta name="theme-color" content="#8B0000">
+
+    <!-- Icons -->
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔍</text></svg>">
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="app-shell">
+
+        <!-- HEADER - Deep Red Bar -->
+        <header class="app-header">
+            <div class="header-row">
+                <button class="menu-btn" onclick="toggleSidebar()">☰</button>
+
+                <div class="logo">
+                    <span class="logo-text">XFIND</span>
+                </div>
+
+                <div class="header-actions">
+                    <button class="header-btn" onclick="openLocationModal()">🔍</button>
+                    <button class="header-btn" onclick="goToProfile()">👤</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- SIDEBAR MENU -->
+        <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar(event)">
+            <div class="sidebar" onclick="event.stopPropagation()">
+                <div class="sidebar-header">
+                    <div class="sidebar-logo">XFIND</div>
+                </div>
+
+                <nav class="sidebar-menu">
+                    <a href="index.html" class="sidebar-item active">
+                        <span class="icon">🏠</span> Home
+                    </a>
+                    <a href="index.html?filter=female" class="sidebar-item">
+                        <span class="icon">👩</span> Female Providers
+                    </a>
+                    <a href="index.html?filter=male" class="sidebar-item">
+                        <span class="icon">👨</span> Male Providers
+                    </a>
+                    <a href="index.html?filter=premium" class="sidebar-item">
+                        <span class="icon">⭐</span> Premium
+                    </a>
+                    <a href="index.html?filter=online" class="sidebar-item">
+                        <span class="icon">🟢</span> Online Now
+                    </a>
+                    <hr style="border: none; border-top: 1px solid rgba(255,255,255,0.1); margin: 8px 0;">
+                    <a href="my-profile.html" class="sidebar-item" id="myAccountLink" style="display: none;">
+                        <span class="icon">👤</span> My Account
+                    </a>
+                    <a href="auth.html" class="sidebar-item" id="loginLink">
+                        <span class="icon">🔐</span> Login / Register
+                    </a>
+                    <a href="dashboard.html" class="sidebar-item" id="providerDashboardLink" style="display: none;">
+                        <span class="icon">📊</span> My Dashboard
+                    </a>
+                    <a href="admin.html" class="sidebar-item" id="adminLink" style="display: none;">
+                        <span class="icon">👑</span> Admin Panel
+                    </a>
+                </nav>
+            </div>
+        </div>
+
+        <!-- LOCATION BAR -->
+        <div class="location-bar" onclick="openLocationModal()">
+            <span class="location-text">📍 Escorts Near You</span>
+            <span class="location-dropdown">▼</span>
+        </div>
+
+        <!-- FILTER TABS - Hot Pink Pills -->
+        <div class="filter-section">
+            <div class="filter-label">Browse Providers</div>
+            <div class="filter-tabs">
+                <button class="filter-pill active" onclick="setFilter(this, 'all')">All</button>
+                <button class="filter-pill" onclick="setFilter(this, 'female')">Female</button>
+                <button class="filter-pill" onclick="setFilter(this, 'male')">Male</button>
+                <button class="filter-pill" onclick="setFilter(this, 'couple')">Couple</button>
+                <button class="filter-pill" onclick="setFilter(this, 'premium')">Premium</button>
+                <button class="filter-pill" onclick="setFilter(this, 'new')">New</button>
+                <button class="filter-pill online" onclick="setFilter(this, 'online')">Online</button>
+            </div>
+        </div>
+
+        <!-- PROFILE GRID - Where Cards Appear -->
+        <main class="profile-grid" id="profileGrid">
+            <!-- Cards loaded dynamically from database -->
+            <div class="spinner"></div>
+        </main>
+
+        <!-- BOTTOM NAVIGATION -->
+        <nav class="bottom-nav">
+            <a href="index.html" class="nav-item active">
+                <span class="nav-icon">🏠</span>
+                <span class="nav-label">Home</span>
+            </a>
+            <a href="index.html?filter=online" class="nav-item">
+                <span class="nav-icon">🟢</span>
+                <span class="nav-label">Online</span>
+            </a>
+            <a href="index.html?filter=premium" class="nav-item">
+                <span class="nav-icon">⭐</span>
+                <span class="nav-label">Premium</span>
+            </a>
+            <a href="auth.html" class="nav-item">
+                <span class="nav-icon">👤</span>
+                <span class="nav-label">Profile</span>
+            </a>
+        </nav>
+
+        <!-- LOCATION MODAL -->
+        <div class="modal-overlay" id="locationModal" onclick="closeLocationModal(event)">
+            <div class="modal-content" onclick="event.stopPropagation()">
+                <div class="modal-header">
+                    <span class="modal-title">Choose Location</span>
+                    <button class="modal-close" onclick="closeLocationModal()">×</button>
+                </div>
+                <div class="city-list">
+                    <div class="city-item selected" onclick="selectCity(this, 'Kampala')">
+                        Kampala <span>All areas</span>
+                    </div>
+                    <div class="city-item" onclick="selectCity(this, 'Kololo')">Kololo</div>
+                    <div class="city-item" onclick="selectCity(this, 'Munyonyo')">Munyonyo</div>
+                    <div class="city-item" onclick="selectCity(this, 'Kira')">Kira</div>
+                    <div class="city-item" onclick="selectCity(this, 'Ntinda')">Ntinda</div>
+                    <div class="city-item" onclick="selectCity(this, 'Bugolobi')">Bugolobi</div>
+                    <div class="city-item" onclick="selectCity(this, 'Naalya')">Naalya</div>
+                    <div class="city-item" onclick="selectCity(this, 'Entebbe')">Entebbe</div>
+                    <div class="city-item" onclick="selectCity(this, 'Mbarara')">Mbarara</div>
+                    <div class="city-item" onclick="selectCity(this, 'Jinja')">Jinja</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TOAST NOTIFICATION -->
+        <div class="toast" id="toast"></div>
+
+    </div><!-- end .app-shell -->
+
+    <!-- JavaScript -->
+    <script src="js/main.js"></script>
+
+</body>
+
+</html>

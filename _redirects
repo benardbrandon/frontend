@@ -1,0 +1,3 @@
+# Vibex – Netlify _redirects
+# Fallback: all unmatched routes go to index
+/*    /index.html   200

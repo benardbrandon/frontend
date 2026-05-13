@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>My Dashboard - XFIND</title>
+    <meta name="theme-color" content="#8B0000">
+    <style>
+        :root {
+            --header-red: #8B0000;
+            --pink-primary: #E6007E;
+            --pink-dark: #C4006A;
+            --green-primary: #228B22;
+            --orange: #FF8C00;
+            --gold: #FFD700;
+            --off-white: #FFF0F5;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--off-white); min-height: 100vh; }
+        .app-shell { max-width: 480px; margin: 0 auto; background: var(--off-white); min-height: 100vh; padding-bottom: 80px; }
+
+        /* Header */
+        .dash-header { background: var(--header-red); padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; }
+        .dash-header-left { display: flex; align-items: center; gap: 12px; }
+        .back-btn { width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,0.15); border: none; color: white; font-size: 18px; cursor: pointer; }
+        .dash-title { font-size: 18px; font-weight: 700; color: white; }
+        .dash-subtitle { font-size: 11px; color: rgba(255,255,255,0.7); }
+        .logout-btn { background: rgba(255,255,255,0.15); border: none; color: white; padding: 8px 14px; border-radius: 20px; font-size: 12px; cursor: pointer; }
+
+        /* Status Banner */
+        .status-banner { margin: 16px; border-radius: 12px; padding: 16px; display: flex; align-items: center; gap: 12px; }
+        .status-banner.pending-payment { background: #fff3e0; border: 1px solid #ff8c00; }
+        .status-banner.pending-approval { background: #fff8e1; border: 1px solid #fdd835; }
+        .status-banner.approved { background: #e8f5e9; border: 1px solid #4caf50; }
+        .status-banner.suspended { background: #ffebee; border: 1px solid #ef5350; }
+        .status-icon { font-size: 32px; }
+        .status-text-title { font-size: 14px; font-weight: 700; color: #333; }
+        .status-text-desc { font-size: 12px; color: #666; margin-top: 3px; }
+
+        /* Stats Row */
+        .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 0 16px 16px; }
+        .stat-box { background: white; border-radius: 10px; padding: 14px 10px; text-align: center; box-shadow: 0 1px 4px rgba(0,0,0,0.07); }
+        .stat-num { font-size: 24px; font-weight: 700; color: var(--pink-primary); }
+        .stat-lbl { font-size: 10px; color: #888; margin-top: 4px; text-transform: uppercase; }
+
+        /* Section */
+        .section { background: white; margin: 0 16px 14px; border-radius: 12px; padding: 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.07); }
+        .section-title { font-size: 13px; font-weight: 700; color: #555; text-transform: uppercase; margin-bottom: 14px; }
+
+        /* Online Toggle */
+        .online-row { display: flex; align-items: center; justify-content: space-between; }
+        .online-label { display: flex; align-items: center; gap: 10px; }
+        .online-dot { width: 10px; height: 10px; border-radius: 50%; background: #ccc; }
+        .online-dot.on { background: var(--green-primary); }
+        .online-text { font-size: 14px; font-weight: 600; }
+        .toggle-switch { position: relative; width: 52px; height: 28px; }
+        .toggle-switch input { opacity: 0; width: 0; height: 0; }
+        .toggle-slider { position: absolute; inset: 0; background: #ccc; border-radius: 28px; cursor: pointer; transition: 0.3s; }
+        .toggle-slider:before { content: ''; position: absolute; width: 22px; height: 22px; left: 3px; top: 3px; background: white; border-radius: 50%; transition: 0.3s; }
+        input:checked + .toggle-slider { background: var(--green-primary); }
+        input:checked + .toggle-slider:before { transform: translateX(24px); }
+
+        /* Payment Status */
+        .payment-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #f0f0f0; }
+        .payment-row:last-child { border-bottom: none; }
+        .payment-key { font-size: 13px; color: #777; }
+        .payment-val { font-size: 13px; font-weight: 600; color: #333; }
+        .pay-now-btn { width: 100%; margin-top: 12px; background: var(--gold); color: #333; font-size: 14px; font-weight: 700; padding: 14px; border: none; border-radius: 8px; cursor: pointer; }
+
+        /* Edit Profile */
+        .form-group { margin-bottom: 14px; }
+        .form-label { display: block; font-size: 12px; font-weight: 600; color: #666; margin-bottom: 6px; }
+        .form-input, .form-textarea { width: 100%; padding: 12px 14px; border: 1.5px solid #ddd; border-radius: 8px; font-size: 14px; outline: none; font-family: inherit; }
+        .form-input:focus, .form-textarea:focus { border-color: var(--pink-primary); }
+        .form-textarea { min-height: 80px; resize: vertical; }
+        .save-btn { width: 100%; background: var(--pink-primary); color: white; font-size: 14px; font-weight: 700; padding: 14px; border: none; border-radius: 8px; cursor: pointer; }
+        .save-btn:disabled { background: #ccc; cursor: not-allowed; }
+
+        /* Photos */
+        .photos-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
+        .photo-thumb { position: relative; aspect-ratio: 1; border-radius: 8px; background-size: cover; background-position: center; background-color: #eee; }
+        .photo-thumb .cover-tag { position: absolute; top: 4px; left: 4px; background: var(--gold); color: #333; font-size: 9px; font-weight: 700; padding: 2px 6px; border-radius: 4px; }
+        .photo-thumb .delete-btn { position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; background: rgba(0,0,0,0.7); border: none; border-radius: 50%; color: white; font-size: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+        .photo-thumb .cover-btn { position: absolute; bottom: 4px; left: 4px; right: 4px; background: rgba(0,0,0,0.6); border: none; color: white; font-size: 9px; padding: 3px; border-radius: 4px; cursor: pointer; text-align: center; }
+        .add-photo-btn { border: 2px dashed #ddd; border-radius: 8px; padding: 14px; text-align: center; cursor: pointer; font-size: 13px; color: #888; background: none; width: 100%; }
+        .add-photo-btn:hover { border-color: var(--pink-primary); color: var(--pink-primary); }
+        .upload-progress { height: 4px; background: #eee; border-radius: 2px; margin-top: 8px; overflow: hidden; display: none; }
+        .upload-progress-bar { height: 100%; background: var(--pink-primary); width: 0%; transition: width 0.3s; }
+
+        /* Reviews */
+        .review-item { padding: 12px 0; border-bottom: 1px solid #f0f0f0; }
+        .review-item:last-child { border-bottom: none; }
+        .review-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+        .review-stars { color: var(--gold); font-size: 14px; }
+        .review-date { font-size: 11px; color: #999; }
+        .review-text { font-size: 13px; color: #555; line-height: 1.5; }
+
+        /* Toast */
+        .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(100px); background: rgba(0,0,0,0.9); color: white; padding: 12px 24px; border-radius: 30px; font-size: 14px; z-index: 500; opacity: 0; transition: all 0.3s; }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+        .spinner { width: 30px; height: 30px; border: 3px solid #f0f0f0; border-top-color: var(--pink-primary); border-radius: 50%; animation: spin 1s linear infinite; margin: 20px auto; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .empty-state { text-align: center; padding: 24px; color: #aaa; font-size: 13px; }
+    </style>
+</head>
+<body>
+<div class="app-shell">
+
+    <!-- Header -->
+    <header class="dash-header">
+        <div class="dash-header-left">
+            <button class="back-btn" onclick="window.location.href='index.html'">←</button>
+            <div>
+                <div class="dash-title">My Dashboard</div>
+                <div class="dash-subtitle" id="providerNameSub">Loading...</div>
+            </div>
+        </div>
+        <button class="logout-btn" onclick="logout()">Logout</button>
+    </header>
+
+    <!-- Status Banner -->
+    <div class="status-banner pending-approval" id="statusBanner">
+        <div class="status-icon">⏳</div>
+        <div>
+            <div class="status-text-title">Loading status...</div>
+            <div class="status-text-desc"></div>
+        </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-row">
+        <div class="stat-box">
+            <div class="stat-num" id="statViews">-</div>
+            <div class="stat-lbl">Views</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-num" id="statCalls">-</div>
+            <div class="stat-lbl">Calls</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-num" id="statRating">-</div>
+            <div class="stat-lbl">Rating</div>
+        </div>
+    </div>
+
+    <!-- Online Toggle -->
+    <div class="section">
+        <div class="section-title">Online Status</div>
+        <div class="online-row">
+            <div class="online-label">
+                <div class="online-dot" id="onlineDot"></div>
+                <span class="online-text" id="onlineText">Offline</span>
+            </div>
+            <label class="toggle-switch">
+                <input type="checkbox" id="onlineToggle" onchange="toggleOnline()">
+                <span class="toggle-slider"></span>
+            </label>
+        </div>
+    </div>
+
+    <!-- Payment Status -->
+    <div class="section" id="paymentSection">
+        <div class="section-title">Payment Status</div>
+        <div class="payment-row">
+            <span class="payment-key">Plan</span>
+            <span class="payment-val" id="payPlan">Standard</span>
+        </div>
+        <div class="payment-row">
+            <span class="payment-key">Fee</span>
+            <span class="payment-val">UGX 8,000</span>
+        </div>
+        <div class="payment-row">
+            <span class="payment-key">Status</span>
+            <span class="payment-val" id="payStatus">Checking...</span>
+        </div>
+        <button class="pay-now-btn" id="payNowBtn" onclick="window.location.href='payment.html'" style="display:none;">
+            💳 Pay Registration Fee
+        </button>
+    </div>
+
+    <!-- Edit Profile -->
+    <div class="section">
+        <div class="section-title">Edit Profile</div>
+        <div class="form-group">
+            <label class="form-label">Display Name</label>
+            <input type="text" class="form-input" id="editName" placeholder="Your display name">
+        </div>
+        <div class="form-group">
+            <label class="form-label">About Me</label>
+            <textarea class="form-textarea" id="editBio" placeholder="Tell clients about yourself..."></textarea>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Location Area</label>
+            <input type="text" class="form-input" id="editArea" placeholder="e.g. Kololo, Ntinda">
+        </div>
+        <div class="form-group">
+            <label class="form-label">City</label>
+            <input type="text" class="form-input" id="editCity" placeholder="e.g. Kampala">
+        </div>
+        <div class="form-group">
+            <label class="form-label">Category / Service</label>
+            <input type="text" class="form-input" id="editCategory" placeholder="e.g. Massage, Cleaning">
+        </div>
+        <button class="save-btn" id="saveProfileBtn" onclick="saveProfile()">Save Changes</button>
+    </div>
+
+    <!-- My Photos -->
+    <div class="section">
+        <div class="section-title">My Photos</div>
+        <div class="photos-grid" id="photosGrid">
+            <div class="spinner"></div>
+        </div>
+        <button class="add-photo-btn" onclick="document.getElementById('photoInput').click()">
+            + Add Photos (up to 5 at once)
+        </button>
+        <input type="file" id="photoInput" accept="image/*" multiple style="display:none" onchange="uploadPhotos(this.files)">
+        <div class="upload-progress" id="uploadProgress">
+            <div class="upload-progress-bar" id="uploadProgressBar"></div>
+        </div>
+    </div>
+
+    <!-- Reviews -->
+    <div class="section">
+        <div class="section-title">My Reviews</div>
+        <div id="reviewsList"><div class="spinner"></div></div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+</div>
+
+<script>
+const API_URL = window.location.hostname === 'localhost'
+    ? 'http://localhost:5000/api'
+    : 'https://vibex2-production.up.railway.app/api';
+
+let token = localStorage.getItem('token');
+let currentUser = JSON.parse(localStorage.getItem('user') || '{}');
+let providerProfile = null;
+let providerImages = [];
+
+// ── Auth guard ──────────────────────────────────────────────────────────────
+function requireProvider() {
+    if (!token || currentUser.role !== 'provider') {
+        window.location.href = 'auth.html';
+        return false;
+    }
+    return true;
+}
+
+// ── API helper ───────────────────────────────────────────────────────────────
+async function api(endpoint, options = {}) {
+    const res = await fetch(`${API_URL}${endpoint}`, {
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}`, ...options.headers },
+        ...options
+    });
+    return res.json();
+}
+
+// ── Load dashboard data ──────────────────────────────────────────────────────
+async function loadDashboard() {
+    if (!requireProvider()) return;
+
+    document.getElementById('providerNameSub').textContent = currentUser.name || 'Provider';
+
+    try {
+        // Load provider profile
+        const data = await api(`/providers/me`);
+        if (data.success) {
+            providerProfile = data.data;
+            renderStatus();
+            renderStats();
+            renderOnlineToggle();
+            renderPaymentStatus();
+            renderEditForm();
+        } else {
+            // Fallback: profile may not be approved yet — still show basic dash
+            renderStatusFromUser();
+        }
+    } catch (err) {
+        renderStatusFromUser();
+    }
+
+    loadPhotos();
+    loadReviews();
+}
+
+function renderStatusFromUser() {
+    setBanner('pending-approval', '⏳', 'Awaiting Admin Approval', 'Your profile is under review. You will be notified once approved.');
+}
+
+function renderStatus() {
+    if (!providerProfile) return renderStatusFromUser();
+    const s = providerProfile.status;
+    if (s === 'approved' && providerProfile.is_visible) {
+        setBanner('approved', '🟢', 'Profile is LIVE', 'Clients can find and contact you right now!');
+    } else if (s === 'approved') {
+        setBanner('pending-approval', '⏳', 'Awaiting Payment', 'Complete payment to go live.');
+    } else if (s === 'suspended') {
+        setBanner('suspended', '🚫', 'Profile Suspended', 'Contact support for assistance.');
+    } else {
+        setBanner('pending-approval', '⏳', 'Awaiting Admin Approval', 'Your profile is under review.');
+    }
+}
+
+function setBanner(cls, icon, title, desc) {
+    const b = document.getElementById('statusBanner');
+    b.className = `status-banner ${cls}`;
+    b.innerHTML = `<div class="status-icon">${icon}</div><div><div class="status-text-title">${title}</div><div class="status-text-desc">${desc}</div></div>`;
+}
+
+function renderStats() {
+    document.getElementById('statViews').textContent = providerProfile?.views ?? 0;
+    document.getElementById('statCalls').textContent = providerProfile?.total_calls ?? 0;
+    const rating = parseFloat(providerProfile?.rating ?? 0).toFixed(1);
+    document.getElementById('statRating').textContent = rating;
+}
+
+function renderOnlineToggle() {
+    const isOnline = !!providerProfile?.is_online;
+    document.getElementById('onlineToggle').checked = isOnline;
+    document.getElementById('onlineDot').className = 'online-dot' + (isOnline ? ' on' : '');
+    document.getElementById('onlineText').textContent = isOnline ? '🟢 Online — Clients can see you' : 'Offline';
+}
+
+function renderPaymentStatus() {
+    // Show subscription status
+    document.getElementById('payPlan').textContent = 'Standard';
+    const isPaid = providerProfile?.is_visible || providerProfile?.status === 'approved';
+    document.getElementById('payStatus').textContent = isPaid ? '✅ Paid' : '⚠️ Pending';
+    document.getElementById('payNowBtn').style.display = isPaid ? 'none' : 'block';
+}
+
+function renderEditForm() {
+    if (!providerProfile) return;
+    document.getElementById('editName').value = currentUser.name || '';
+    document.getElementById('editBio').value = providerProfile.bio || '';
+    document.getElementById('editArea').value = providerProfile.area || '';
+    document.getElementById('editCity').value = providerProfile.city || '';
+    document.getElementById('editCategory').value = providerProfile.category || '';
+}
+
+// ── Online Toggle ────────────────────────────────────────────────────────────
+async function toggleOnline() {
+    const isOnline = document.getElementById('onlineToggle').checked;
+    document.getElementById('onlineDot').className = 'online-dot' + (isOnline ? ' on' : '');
+    document.getElementById('onlineText').textContent = isOnline ? '🟢 Online — Clients can see you' : 'Offline';
+
+    try {
+        const res = await api('/providers/me/online', {
+            method: 'PUT',
+            body: JSON.stringify({ is_online: isOnline })
+        });
+        if (!res.success) showToast('Failed to update status');
+    } catch (err) {
+        showToast('Network error');
+    }
+}
+
+// ── Save Profile ─────────────────────────────────────────────────────────────
+async function saveProfile() {
+    const btn = document.getElementById('saveProfileBtn');
+    btn.disabled = true;
+    btn.textContent = 'Saving...';
+
+    try {
+        const res = await api('/providers/me', {
+            method: 'PUT',
+            body: JSON.stringify({
+                bio: document.getElementById('editBio').value,
+                area: document.getElementById('editArea').value,
+                city: document.getElementById('editCity').value,
+                category: document.getElementById('editCategory').value
+            })
+        });
+
+        if (res.success) {
+            showToast('✅ Profile updated!');
+            providerProfile = { ...providerProfile, ...res.data };
+        } else {
+            showToast(res.message || 'Failed to save');
+        }
+    } catch (err) {
+        showToast('Network error');
+    } finally {
+        btn.disabled = false;
+        btn.textContent = 'Save Changes';
+    }
+}
+
+// ── Photos ───────────────────────────────────────────────────────────────────
+async function loadPhotos() {
+    if (!providerProfile?.provider_profile_id) {
+        document.getElementById('photosGrid').innerHTML = '<div class="empty-state">Profile not set up yet</div>';
+        return;
+    }
+
+    try {
+        const res = await api(`/upload-profile/${providerProfile.provider_profile_id}`);
+        if (res.success) {
+            providerImages = res.data || [];
+            renderPhotos();
+        }
+    } catch (err) {
+        document.getElementById('photosGrid').innerHTML = '<div class="empty-state">Failed to load photos</div>';
+    }
+}
+
+function renderPhotos() {
+    const grid = document.getElementById('photosGrid');
+    if (providerImages.length === 0) {
+        grid.innerHTML = '<div class="empty-state">No photos yet. Add some!</div>';
+        return;
+    }
+    grid.innerHTML = providerImages.map((img, i) => `
+        <div class="photo-thumb" style="background-image: url('${img.image_base64 || img.image_url || ''}')">
+            ${img.sort_order === 0 ? '<span class="cover-tag">COVER</span>' : ''}
+            <button class="delete-btn" onclick="deletePhoto(${img.id})">✕</button>
+            ${img.sort_order !== 0 ? `<button class="cover-btn" onclick="setCover(${img.id})">Set Cover</button>` : ''}
+        </div>
+    `).join('');
+}
+
+async function uploadPhotos(files) {
+    if (!files || !files.length) return;
+    if (!providerProfile?.provider_profile_id) {
+        showToast('Profile not ready yet');
+        return;
+    }
+
+    const progress = document.getElementById('uploadProgress');
+    const bar = document.getElementById('uploadProgressBar');
+    progress.style.display = 'block';
+    bar.style.width = '10%';
+
+    const formData = new FormData();
+    Array.from(files).slice(0, 5).forEach(f => formData.append('images', f));
+    formData.append('image_type', 'work');
+
+    try {
+        bar.style.width = '40%';
+        const res = await fetch(`${API_URL}/upload-profile`, {
+            method: 'POST',
+            headers: { 'Authorization': `Bearer ${token}` },
+            body: formData
+        });
+        bar.style.width = '90%';
+        const data = await res.json();
+
+        if (data.success) {
+            bar.style.width = '100%';
+            showToast(`✅ ${data.images.length} photo(s) uploaded!`);
+            await loadPhotos();
+        } else {
+            showToast(data.message || 'Upload failed');
+        }
+    } catch (err) {
+        showToast('Upload failed. Try again.');
+    } finally {
+        setTimeout(() => { progress.style.display = 'none'; bar.style.width = '0%'; }, 1000);
+        document.getElementById('photoInput').value = '';
+    }
+}
+
+async function deletePhoto(imageId) {
+    if (!confirm('Delete this photo?')) return;
+    try {
+        const res = await api(`/upload-profile/image/${imageId}`, { method: 'DELETE' });
+        if (res.success) {
+            showToast('Photo deleted');
+            await loadPhotos();
+        } else {
+            showToast('Failed to delete');
+        }
+    } catch (err) {
+        showToast('Network error');
+    }
+}
+
+async function setCover(imageId) {
+    try {
+        const res = await api(`/upload-profile/image/${imageId}/cover`, { method: 'PUT' });
+        if (res.success) {
+            showToast('✅ Cover photo set!');
+            await loadPhotos();
+        } else {
+            showToast('Failed to set cover');
+        }
+    } catch (err) {
+        showToast('Network error');
+    }
+}
+
+// ── Reviews ──────────────────────────────────────────────────────────────────
+async function loadReviews() {
+    if (!providerProfile?.provider_profile_id) {
+        document.getElementById('reviewsList').innerHTML = '<div class="empty-state">No reviews yet</div>';
+        return;
+    }
+    try {
+        const res = await api(`/reviews/provider/${providerProfile.provider_profile_id}`);
+        const reviews = res.data || [];
+        if (reviews.length === 0) {
+            document.getElementById('reviewsList').innerHTML = '<div class="empty-state">No reviews yet</div>';
+            return;
+        }
+        document.getElementById('reviewsList').innerHTML = reviews.map(r => `
+            <div class="review-item">
+                <div class="review-header">
+                    <div class="review-stars">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</div>
+                    <div class="review-date">${new Date(r.created_at).toLocaleDateString()}</div>
+                </div>
+                <div class="review-text">${r.comment || 'No comment'}</div>
+            </div>
+        `).join('');
+    } catch (err) {
+        document.getElementById('reviewsList').innerHTML = '<div class="empty-state">No reviews yet</div>';
+    }
+}
+
+// ── Logout ───────────────────────────────────────────────────────────────────
+function logout() {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    window.location.href = 'index.html';
+}
+
+function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+document.addEventListener('DOMContentLoaded', loadDashboard);
+</script>
+</body>
+</html>

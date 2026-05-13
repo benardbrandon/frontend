@@ -1,0 +1,910 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Admin Panel - XFIND</title>
+    <meta name="theme-color" content="#8B0000">
+
+    <style>
+        :root {
+            --header-red: #8B0000;
+            --pink-primary: #E6007E;
+            --pink-dark: #C4006A;
+            --green-primary: #228B22;
+            --green-light: #2E8B57;
+            --orange: #FF8C00;
+            --gold: #FFD700;
+            --white: #FFFFFF;
+            --off-white: #FFF0F5;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--off-white);
+            min-height: 100vh;
+        }
+
+        .app-shell {
+            max-width: 480px;
+            margin: 0 auto;
+            background: var(--off-white);
+            min-height: 100vh;
+        }
+
+        /* Admin Header */
+        .admin-header {
+            background: var(--header-red);
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .admin-header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .back-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.15);
+            border: none;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+        .admin-logo {
+            font-size: 20px;
+            font-weight: bold;
+            color: var(--gold);
+            letter-spacing: 2px;
+        }
+
+        .admin-badge {
+            font-size: 10px;
+            color: rgba(255, 255, 255, 0.7);
+            text-transform: uppercase;
+        }
+
+        .admin-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--pink-primary), var(--pink-dark));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            border: 2px solid var(--gold);
+        }
+
+        /* Tabs */
+        .admin-tabs {
+            display: flex;
+            background: white;
+            border-bottom: 1px solid #eee;
+            overflow-x: auto;
+        }
+
+        .admin-tab {
+            flex-shrink: 0;
+            padding: 14px 16px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #888;
+            cursor: pointer;
+            border: none;
+            background: none;
+            border-bottom: 3px solid transparent;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .admin-tab.active {
+            color: var(--pink-primary);
+            border-bottom-color: var(--pink-primary);
+        }
+
+        .tab-badge {
+            background: var(--pink-primary);
+            color: white;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 10px;
+        }
+
+        /* Panels */
+        .admin-panel {
+            display: none;
+            padding: 16px;
+            padding-bottom: 80px;
+        }
+
+        .admin-panel.active {
+            display: block;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+        }
+
+        .stat-card.red::before {
+            background: var(--header-red);
+        }
+
+        .stat-card.pink::before {
+            background: var(--pink-primary);
+        }
+
+        .stat-card.green::before {
+            background: var(--green-primary);
+        }
+
+        .stat-card.orange::before {
+            background: var(--orange);
+        }
+
+        .stat-icon {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #888;
+            margin-top: 4px;
+        }
+
+        /* Section Header */
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .section-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #555;
+            text-transform: uppercase;
+        }
+
+        .section-action {
+            font-size: 12px;
+            color: var(--pink-primary);
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        /* Provider List */
+        .provider-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .provider-item {
+            background: white;
+            border-radius: 12px;
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .provider-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 8px;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+            flex-shrink: 0;
+            background-color: #ddd;
+        }
+
+        .provider-status {
+            position: absolute;
+            bottom: -2px;
+            right: -2px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            border: 2px solid white;
+            background: #aaa;
+        }
+
+        .provider-status.online {
+            background: var(--green-primary);
+        }
+
+        .provider-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .provider-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .provider-meta {
+            font-size: 11px;
+            color: #888;
+            margin-top: 4px;
+        }
+
+        .provider-badge {
+            display: inline-block;
+            font-size: 9px;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 4px;
+            margin-top: 4px;
+        }
+
+        .provider-badge.pending {
+            background: var(--orange);
+            color: white;
+        }
+
+        .provider-badge.approved {
+            background: var(--green-primary);
+            color: white;
+        }
+
+        .provider-badge.suspended {
+            background: #c62828;
+            color: white;
+        }
+
+        /* Action Buttons */
+        .provider-actions {
+            display: flex;
+            gap: 6px;
+        }
+
+        .action-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .action-btn.view {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .action-btn.approve {
+            background: #e8f5e9;
+            color: var(--green-primary);
+        }
+
+        .action-btn.ban {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .action-btn:hover {
+            opacity: 0.8;
+            transform: scale(1.05);
+        }
+
+        /* Filter Tabs */
+        .filter-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+            overflow-x: auto;
+        }
+
+        .filter-tab {
+            flex-shrink: 0;
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            background: #f5f5f5;
+            color: #666;
+        }
+
+        .filter-tab.active {
+            background: var(--pink-primary);
+            color: white;
+        }
+
+        /* Search Bar */
+        .search-bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: white;
+            padding: 12px 16px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .search-bar input {
+            flex: 1;
+            border: none;
+            outline: none;
+            font-size: 14px;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            padding: 14px 28px;
+            border-radius: 30px;
+            font-size: 14px;
+            z-index: 500;
+            opacity: 0;
+            transition: all 0.3s;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Loading */
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid var(--pink-primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #888;
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="app-shell">
+
+        <!-- Header -->
+        <header class="admin-header">
+            <div class="admin-header-left">
+                <button class="back-btn" onclick="goBack()">←</button>
+                <div>
+                    <div class="admin-logo">XFIND</div>
+                    <div class="admin-badge">Admin Panel</div>
+                </div>
+            </div>
+            <div class="admin-avatar">👑</div>
+        </header>
+
+        <!-- Tabs -->
+        <div class="admin-tabs">
+            <button class="admin-tab active" data-tab="overview" onclick="switchTab('overview')">Overview</button>
+            <button class="admin-tab" data-tab="pending" onclick="switchTab('pending')">
+                Pending
+                <span class="tab-badge" id="pendingBadge">0</span>
+            </button>
+            <button class="admin-tab" data-tab="providers" onclick="switchTab('providers')">Providers</button>
+            <button class="admin-tab" data-tab="users" onclick="switchTab('users')">Users</button>
+        </div>
+
+        <!-- Overview Panel -->
+        <div class="admin-panel active" id="overviewPanel">
+            <div class="stats-grid">
+                <div class="stat-card red">
+                    <div class="stat-icon">👥</div>
+                    <div class="stat-value" id="statUsers">0</div>
+                    <div class="stat-label">Total Users</div>
+                </div>
+                <div class="stat-card pink">
+                    <div class="stat-icon">⭐</div>
+                    <div class="stat-value" id="statProviders">0</div>
+                    <div class="stat-label">Providers</div>
+                </div>
+                <div class="stat-card green">
+                    <div class="stat-icon">💰</div>
+                    <div class="stat-value" id="statRevenue">0</div>
+                    <div class="stat-label">Revenue (UGX)</div>
+                </div>
+                <div class="stat-card orange">
+                    <div class="stat-icon">⏳</div>
+                    <div class="stat-value" id="statPending">0</div>
+                    <div class="stat-label">Pending</div>
+                </div>
+            </div>
+
+            <div class="section-header">
+                <span class="section-title">Recent Activity</span>
+                <span class="section-action" onclick="loadDashboard()">Refresh</span>
+            </div>
+
+            <div id="recentActivity">
+                <div class="spinner"></div>
+            </div>
+        </div>
+
+        <!-- Pending Panel -->
+        <div class="admin-panel" id="pendingPanel">
+            <div class="section-header">
+                <span class="section-title">Pending Approval</span>
+                <span class="section-action" onclick="loadPending()">Refresh</span>
+            </div>
+
+            <div class="provider-list" id="pendingList">
+                <div class="spinner"></div>
+            </div>
+        </div>
+
+        <!-- Providers Panel -->
+        <div class="admin-panel" id="providersPanel">
+            <div class="filter-tabs">
+                <button class="filter-tab active" onclick="filterProviders('all', this)">All</button>
+                <button class="filter-tab" onclick="filterProviders('approved', this)">Approved</button>
+                <button class="filter-tab" onclick="filterProviders('suspended', this)">Suspended</button>
+            </div>
+
+            <div class="search-bar">
+                <span>🔍</span>
+                <input type="text" placeholder="Search providers..." oninput="searchProviders(this.value)">
+            </div>
+
+            <div class="provider-list" id="providersList">
+                <div class="spinner"></div>
+            </div>
+        </div>
+
+        <!-- Users Panel -->
+        <div class="admin-panel" id="usersPanel">
+            <div class="search-bar">
+                <span>🔍</span>
+                <input type="text" placeholder="Search users..." oninput="searchUsers(this.value)">
+            </div>
+
+            <div class="provider-list" id="usersList">
+                <div class="spinner"></div>
+            </div>
+        </div>
+
+        <!-- Toast -->
+        <div class="toast" id="toast"></div>
+
+    </div>
+
+    <script>
+        // Backend is on Render, frontend is on Netlify — point to the full URL
+        const API_URL = window.location.hostname === 'localhost'
+            ? 'http://localhost:5000/api'
+            : 'https://vibex2-production.up.railway.app/api';
+
+        let currentFilter = 'all';
+        let pendingProviders = [];
+        let allProviders = [];
+
+        // Check if admin
+        async function checkAdmin() {
+            const token = localStorage.getItem('token');
+            const user = JSON.parse(localStorage.getItem('user') || '{}');
+
+            if (!token || user.role !== 'admin') {
+                showToast('Admin access required');
+                window.location.href = 'auth.html';
+                return false;
+            }
+            return true;
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+            document.querySelector(`.admin-tab[data-tab="${tab}"]`)?.classList.add('active');
+
+            document.querySelectorAll('.admin-panel').forEach(p => p.classList.remove('active'));
+            document.getElementById(`${tab}Panel`)?.classList.add('active');
+
+            // Load data for tab
+            if (tab === 'overview') loadDashboard();
+            if (tab === 'pending') loadPending();
+            if (tab === 'providers') loadProviders();
+            if (tab === 'users') loadUsers();
+        }
+
+        async function loadDashboard() {
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch(`${API_URL}/admin/dashboard`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    // Update stats
+                    document.getElementById('statUsers').textContent = data.stats.totalUsers;
+                    document.getElementById('statProviders').textContent = data.stats.totalProviders;
+                    document.getElementById('statRevenue').textContent = data.stats.totalRevenue.toLocaleString();
+                    document.getElementById('statPending').textContent = data.stats.pendingProviders;
+                    document.getElementById('pendingBadge').textContent = data.stats.pendingProviders;
+
+                    // Update recent activity
+                    const activityHtml = data.recentActivity.pendingProviders.map(p => `
+        <div class="provider-item">
+          <div class="provider-avatar" style="background-image: url('${p.photos?.[0]?.url || ''}')"></div>
+          <div class="provider-info">
+            <div class="provider-name">${p.name}</div>
+            <div class="provider-meta">${p.location?.city || ''} • Paid: ${new Date(p.paidAt).toLocaleDateString()}</div>
+            <span class="provider-badge pending">PENDING</span>
+          </div>
+          <div class="provider-actions">
+            <button class="action-btn view" onclick="viewProvider('${p._id}')" title="View">👁</button>
+            <button class="action-btn approve" onclick="approveProvider('${p._id}')" title="Approve">✓</button>
+            <button class="action-btn ban" onclick="banProvider('${p._id}')" title="Ban">🚫</button>
+          </div>
+        </div>
+      `).join('');
+
+                    document.getElementById('recentActivity').innerHTML = activityHtml || '<div class="empty-state">No recent activity</div>';
+                }
+            } catch (error) {
+                console.error('Dashboard error:', error);
+            }
+        }
+
+        async function loadPending() {
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch(`${API_URL}/admin/providers?status=pending_verification`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    pendingProviders = data.data;
+                    renderPending();
+                }
+            } catch (error) {
+                console.error('Load pending error:', error);
+            }
+        }
+
+        function renderPending() {
+            const list = document.getElementById('pendingList');
+
+            if (pendingProviders.length === 0) {
+                list.innerHTML = '<div class="empty-state"><div class="empty-state-icon">🎉</div><p>No pending providers!</p></div>';
+                return;
+            }
+
+            list.innerHTML = pendingProviders.map(p => `
+    <div class="provider-item">
+      <div class="provider-avatar" style="background-image: url('${p.photos?.[0]?.url || ''}')"></div>
+      <div class="provider-info">
+        <div class="provider-name">${p.name}</div>
+        <div class="provider-meta">${p.location?.city || ''}, ${p.location?.area || ''}</div>
+        <span class="provider-badge pending">PENDING APPROVAL</span>
+      </div>
+      <div class="provider-actions">
+        <button class="action-btn view" onclick="viewProvider('${p._id}')" title="View Profile">👁</button>
+        <button class="action-btn approve" onclick="approveProvider('${p._id}')" title="✓ APPROVE">✓</button>
+        <button class="action-btn ban" onclick="banProvider('${p._id}')" title="🚫 BAN">🚫</button>
+      </div>
+    </div>
+  `).join('');
+        }
+
+        async function approveProvider(id) {
+            if (!confirm('Are you sure you want to APPROVE this provider? They will be visible on the site.')) return;
+
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch(`${API_URL}/admin/providers/${id}/approve`, {
+                    method: 'PUT',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showToast('✅ Provider approved! Now visible on site.');
+                    loadPending();
+                    loadDashboard();
+                } else {
+                    showToast(data.message || 'Failed to approve');
+                }
+            } catch (error) {
+                showToast('Network error');
+            }
+        }
+
+        async function banProvider(id) {
+            if (!confirm('Are you sure you want to BAN this provider? They will be removed from the site.')) return;
+
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch(`${API_URL}/admin/providers/${id}/suspend`, {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ reason: 'Banned by admin' })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showToast('🚫 Provider banned!');
+                    loadPending();
+                    loadDashboard();
+                } else {
+                    showToast(data.message || 'Failed to ban');
+                }
+            } catch (error) {
+                showToast('Network error');
+            }
+        }
+
+        function viewProvider(id) {
+            window.open(`profile.html?id=${id}`, '_blank');
+        }
+
+        async function loadProviders() {
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch(`${API_URL}/admin/providers`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    allProviders = data.data;
+                    renderProviders();
+                }
+            } catch (error) {
+                console.error('Load providers error:', error);
+            }
+        }
+
+        function renderProviders() {
+            const list = document.getElementById('providersList');
+
+            let filtered = allProviders;
+            if (currentFilter !== 'all') {
+                filtered = allProviders.filter(p => p.visibilityStatus === currentFilter);
+            }
+
+            if (filtered.length === 0) {
+                list.innerHTML = '<div class="empty-state">No providers found</div>';
+                return;
+            }
+
+            list.innerHTML = filtered.map(p => `
+    <div class="provider-item">
+      <div class="provider-avatar" style="background-image: url('${p.photos?.[0]?.url || ''}')"></div>
+      <div class="provider-info">
+        <div class="provider-name">${p.name}</div>
+        <div class="provider-meta">${p.location?.city || ''} • ${p.user?.email || ''}</div>
+        <span class="provider-badge ${p.visibilityStatus}">${p.visibilityStatus.toUpperCase()}</span>
+      </div>
+      <div class="provider-actions">
+        <button class="action-btn view" onclick="viewProvider('${p._id}')">👁</button>
+        ${p.visibilityStatus !== 'approved' ? `<button class="action-btn approve" onclick="approveProvider('${p._id}')">✓</button>` : ''}
+        <button class="action-btn ban" onclick="banProvider('${p._id}')">🚫</button>
+      </div>
+    </div>
+  `).join('');
+        }
+
+        function filterProviders(filter, btn) {
+            currentFilter = filter;
+            document.querySelectorAll('#providersPanel .filter-tab').forEach(t => t.classList.remove('active'));
+            btn.classList.add('active');
+            renderProviders();
+        }
+
+        function searchProviders(query) {
+            const list = document.getElementById('providersList');
+
+            if (!query) {
+                renderProviders();
+                return;
+            }
+
+            const filtered = allProviders.filter(p =>
+                p.name.toLowerCase().includes(query.toLowerCase()) ||
+                p.location?.city?.toLowerCase().includes(query.toLowerCase())
+            );
+
+            list.innerHTML = filtered.map(p => `
+    <div class="provider-item">
+      <div class="provider-avatar" style="background-image: url('${p.photos?.[0]?.url || ''}')"></div>
+      <div class="provider-info">
+        <div class="provider-name">${p.name}</div>
+        <div class="provider-meta">${p.location?.city || ''}</div>
+        <span class="provider-badge ${p.visibilityStatus}">${p.visibilityStatus.toUpperCase()}</span>
+      </div>
+      <div class="provider-actions">
+        <button class="action-btn view" onclick="viewProvider('${p._id}')">👁</button>
+      </div>
+    </div>
+  `).join('');
+        }
+
+        async function loadUsers() {
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch(`${API_URL}/admin/users`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    const list = document.getElementById('usersList');
+                    list.innerHTML = data.data.map(u => `
+        <div class="provider-item">
+          <div class="provider-avatar" style="display: flex; align-items: center; justify-content: center; background: #ddd;">
+            <span>👤</span>
+          </div>
+          <div class="provider-info">
+            <div class="provider-name">${u.name}</div>
+            <div class="provider-meta">${u.email} • ${u.role}</div>
+            ${u.isBanned ? '<span class="provider-badge suspended">BANNED</span>' : ''}
+          </div>
+          <div class="provider-actions">
+            ${u.isBanned
+                            ? `<button class="action-btn approve" onclick="unbanUser('${u._id}')">↩</button>`
+                            : `<button class="action-btn ban" onclick="banUser('${u._id}')">🚫</button>`
+                        }
+          </div>
+        </div>
+      `).join('');
+                }
+            } catch (error) {
+                console.error('Load users error:', error);
+            }
+        }
+
+        async function banUser(id) {
+            if (!confirm('Ban this user?')) return;
+
+            try {
+                const token = localStorage.getItem('token');
+                await fetch(`${API_URL}/admin/users/${id}/ban`, {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ reason: 'Banned by admin' })
+                });
+
+                showToast('User banned');
+                loadUsers();
+            } catch (error) {
+                showToast('Error');
+            }
+        }
+
+        async function unbanUser(id) {
+            try {
+                const token = localStorage.getItem('token');
+                await fetch(`${API_URL}/admin/users/${id}/unban`, {
+                    method: 'PUT',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                showToast('User unbanned');
+                loadUsers();
+            } catch (error) {
+                showToast('Error');
+            }
+        }
+
+        function searchUsers(query) {
+            // Implement user search
+        }
+
+        function goBack() {
+            window.history.back();
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (await checkAdmin()) {
+                loadDashboard();
+            }
+        });
+    </script>
+
+</body>
+
+</html>

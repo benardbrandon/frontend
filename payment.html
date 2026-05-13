@@ -1,0 +1,712 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Complete Registration - XFIND</title>
+    <meta name="theme-color" content="#8B0000">
+
+    <style>
+        :root {
+            --header-red: #8B0000;
+            --pink-primary: #E6007E;
+            --pink-dark: #C4006A;
+            --green-primary: #228B22;
+            --orange: #FF8C00;
+            --gold: #FFD700;
+            --white: #FFFFFF;
+            --off-white: #FFF0F5;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--off-white);
+            min-height: 100vh;
+        }
+
+        .app-shell {
+            max-width: 480px;
+            margin: 0 auto;
+            background: var(--off-white);
+            min-height: 100vh;
+        }
+
+        .payment-header {
+            background: var(--header-red);
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .back-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.15);
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        .header-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: white;
+        }
+
+        .payment-container {
+            padding: 20px 16px;
+        }
+
+        .fee-card {
+            background: linear-gradient(135deg, var(--pink-primary) 0%, var(--pink-dark) 100%);
+            border-radius: 16px;
+            padding: 30px;
+            color: white;
+            text-align: center;
+            margin-bottom: 24px;
+            box-shadow: 0 8px 24px rgba(230, 0, 126, 0.3);
+        }
+
+        .fee-label {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 8px;
+        }
+
+        .fee-amount {
+            font-size: 56px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .fee-currency {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .fee-period {
+            font-size: 13px;
+            opacity: 0.8;
+            margin-top: 8px;
+        }
+
+        .info-banner {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 12px 16px;
+            margin-bottom: 20px;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .info-banner-text {
+            font-size: 13px;
+            color: #1565c0;
+            line-height: 1.5;
+        }
+
+        .purpose-section {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .purpose-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 16px;
+            text-transform: uppercase;
+        }
+
+        .purpose-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .purpose-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .purpose-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #e8f5e9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        .purpose-text {
+            font-size: 13px;
+            color: #555;
+            line-height: 1.5;
+        }
+
+        .purpose-text strong {
+            color: #333;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .payment-form {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .form-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1.5px solid #ddd;
+            border-radius: 8px;
+            font-size: 15px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .form-input:focus {
+            border-color: var(--pink-primary);
+        }
+
+        .network-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .network-option {
+            padding: 16px;
+            border: 2px solid #ddd;
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: white;
+        }
+
+        .network-option:hover {
+            border-color: var(--pink-primary);
+        }
+
+        .network-option.selected {
+            border-color: var(--pink-primary);
+            background: #fff0f7;
+        }
+
+        .network-logo {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        .network-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .network-desc {
+            font-size: 11px;
+            color: #888;
+            margin-top: 4px;
+        }
+
+        .pay-button {
+            width: 100%;
+            background: var(--green-primary);
+            color: white;
+            font-size: 16px;
+            font-weight: 700;
+            padding: 18px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: background 0.2s;
+        }
+
+        .pay-button:hover {
+            background: var(--pink-dark);
+        }
+
+        .pay-button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .security-badge {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 20px;
+            padding: 12px;
+            background: #f5f5f5;
+            border-radius: 8px;
+        }
+
+        .security-badge span {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .pending-screen,
+        .success-screen {
+            display: none;
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .pending-screen.show,
+        .success-screen.show {
+            display: block;
+        }
+
+        .pending-icon,
+        .success-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            margin: 0 auto 24px;
+        }
+
+        .pending-icon {
+            background: #fff3e0;
+        }
+
+        .success-icon {
+            background: var(--green-primary);
+            color: white;
+        }
+
+        .pending-title,
+        .success-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 12px;
+        }
+
+        .success-title {
+            color: var(--green-primary);
+        }
+
+        .pending-text,
+        .success-text {
+            font-size: 14px;
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 24px;
+        }
+
+        .pending-details {
+            background: #f5f5f5;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 24px;
+            text-align: left;
+        }
+
+        .pending-detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .pending-detail-row:last-child {
+            border-bottom: none;
+        }
+
+        .pending-detail-label {
+            font-size: 13px;
+            color: #888;
+        }
+
+        .pending-detail-value {
+            font-size: 13px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            padding: 14px 28px;
+            border-radius: 30px;
+            font-size: 14px;
+            z-index: 500;
+            opacity: 0;
+            transition: all 0.3s;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="app-shell">
+
+        <header class="payment-header">
+            <button class="back-btn" onclick="goBack()">←</button>
+            <span class="header-title">Complete Registration</span>
+        </header>
+
+        <!-- Payment Form -->
+        <div class="payment-container" id="paymentFormScreen">
+
+            <div class="fee-card">
+                <div class="fee-label">Registration Fee</div>
+                <div class="fee-amount" id="feeAmount">8,000</div>
+                <div class="fee-currency">UGX</div>
+                <div class="fee-period">per year • non-refundable</div>
+            </div>
+
+            <div class="info-banner">
+                <p class="info-banner-text">
+                    Your profile will remain hidden from public view until payment is completed and approved by our
+                    team.
+                </p>
+            </div>
+
+            <div class="purpose-section">
+                <div class="purpose-title">What you are paying for</div>
+                <div class="purpose-list">
+                    <div class="purpose-item">
+                        <div class="purpose-icon">✅</div>
+                        <div class="purpose-text">
+                            <strong>Platform Maintenance</strong>
+                            Helps us maintain and improve the platform.
+                        </div>
+                    </div>
+                    <div class="purpose-item">
+                        <div class="purpose-icon">✅</div>
+                        <div class="purpose-text">
+                            <strong>Verification Process</strong>
+                            Covers cost of verifying your profile.
+                        </div>
+                    </div>
+                    <div class="purpose-item">
+                        <div class="purpose-icon">✅</div>
+                        <div class="purpose-text">
+                            <strong>Priority Support</strong>
+                            Get dedicated customer support.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="payment-form">
+                <div class="form-title">Pay via Mobile Money</div>
+
+                <div class="form-group">
+                    <label class="form-label">Select Network</label>
+                    <div class="network-grid">
+                        <div class="network-option" data-network="mtn" onclick="selectNetwork(this, 'mtn')">
+                            <div class="network-logo">📱</div>
+                            <div class="network-name">MTN Mobile Money</div>
+                            <div class="network-desc">Fast & Secure</div>
+                        </div>
+                        <div class="network-option" data-network="airtel" onclick="selectNetwork(this, 'airtel')">
+                            <div class="network-logo">📱</div>
+                            <div class="network-name">Airtel Money</div>
+                            <div class="network-desc">Fast & Secure</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Phone Number</label>
+                    <input type="tel" class="form-input" id="phoneNumber" placeholder="07XX XXX XXX" maxlength="10">
+                </div>
+
+                <button class="pay-button" id="payButton" onclick="initiatePayment()">
+                    <span>Pay 8,000 UGX</span>
+                </button>
+
+                <div class="security-badge">
+                    <span>🔒</span>
+                    <span>Secured by Pesapal</span>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Pending Screen -->
+        <div class="payment-container pending-screen" id="pendingScreen">
+            <div class="pending-icon">⏳</div>
+            <div class="pending-title">Payment Pending</div>
+            <div class="pending-text">
+                We have sent a payment request to your mobile money. Please check your phone and approve it.
+            </div>
+
+            <div class="pending-details">
+                <div class="pending-detail-row">
+                    <span class="pending-detail-label">Amount</span>
+                    <span class="pending-detail-value">8,000 UGX</span>
+                </div>
+                <div class="pending-detail-row">
+                    <span class="pending-detail-label">Phone</span>
+                    <span class="pending-detail-value" id="pendingPhone">--</span>
+                </div>
+                <div class="pending-detail-row">
+                    <span class="pending-detail-label">Status</span>
+                    <span class="pending-detail-value" style="color: var(--orange);">Waiting...</span>
+                </div>
+            </div>
+
+            <button class="pay-button" onclick="checkPaymentStatus()">
+                <span>I have Paid - Check Status</span>
+            </button>
+
+            <p style="text-align: center; margin-top: 16px; font-size: 12px; color: #888;">
+                Did not receive prompt? <a href="#" onclick="retryPayment()" style="color: var(--pink-primary);">Try
+                    again</a>
+            </p>
+        </div>
+
+        <!-- Success Screen -->
+        <div class="payment-container success-screen" id="successScreen">
+            <div class="success-icon">✓</div>
+            <div class="success-title">Payment Successful!</div>
+            <div class="success-text">
+                Thank you! Your profile is now pending admin verification. You will be notified once approved.
+            </div>
+            <button class="pay-button" onclick="goToDashboard()">
+                <span>Go to Dashboard</span>
+            </button>
+        </div>
+
+        <div class="toast" id="toast"></div>
+
+    </div>
+
+    <script>
+        // Backend is on Render, frontend is on Netlify — point to the full URL
+        const API_URL = window.location.hostname === 'localhost'
+            ? 'http://localhost:5000/api'
+            : 'https://vibex2-production.up.railway.app/api';
+
+        let selectedNetwork = null;
+        let orderTrackingId = null;
+        let checkInterval = null;
+
+        async function loadFeeAmount() {
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch(`${API_URL}/payments/status`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await response.json();
+
+                if (data.success) {
+                    const fee = data.data.registrationFee;
+                    document.getElementById('feeAmount').textContent = fee.toLocaleString();
+                    document.querySelector('.pay-button span').textContent = `Pay ${fee.toLocaleString()} UGX`;
+                }
+            } catch (error) {
+                console.error('Failed to load fee:', error);
+            }
+        }
+
+        function selectNetwork(element, network) {
+            selectedNetwork = network;
+            document.querySelectorAll('.network-option').forEach(el => el.classList.remove('selected'));
+            element.classList.add('selected');
+        }
+
+        async function initiatePayment() {
+            const phoneNumber = document.getElementById('phoneNumber').value.trim();
+            const payButton = document.getElementById('payButton');
+
+            if (!selectedNetwork) {
+                showToast('Please select MTN or Airtel Money');
+                return;
+            }
+
+            if (!phoneNumber || phoneNumber.length < 9) {
+                showToast('Please enter a valid phone number');
+                return;
+            }
+
+            payButton.disabled = true;
+            payButton.innerHTML = '<div class="spinner"></div> Processing...';
+
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch(`${API_URL}/payments/initiate`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        phoneNumber: phoneNumber,
+                        network: selectedNetwork
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    orderTrackingId = data.data.orderTrackingId;
+
+                    document.getElementById('paymentFormScreen').style.display = 'none';
+                    document.getElementById('pendingScreen').classList.add('show');
+                    document.getElementById('pendingPhone').textContent = phoneNumber;
+
+                    startStatusCheck();
+                    showToast('Payment request sent! Check your phone.');
+                } else {
+                    showToast(data.message || 'Payment failed');
+                    payButton.disabled = false;
+                    payButton.innerHTML = '<span>Pay</span>';
+                }
+            } catch (error) {
+                showToast('Network error. Please try again.');
+                payButton.disabled = false;
+                payButton.innerHTML = '<span>Pay</span>';
+            }
+        }
+
+        function startStatusCheck() {
+            checkInterval = setInterval(async () => {
+                await checkPaymentStatus();
+            }, 5000);
+        }
+
+        async function checkPaymentStatus() {
+            if (!orderTrackingId) return;
+
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch(`${API_URL}/payments/verify/${orderTrackingId}`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                const data = await response.json();
+
+                if (data.success && data.data.paymentStatus === 'completed') {
+                    clearInterval(checkInterval);
+
+                    document.getElementById('pendingScreen').classList.remove('show');
+                    document.getElementById('successScreen').classList.add('show');
+
+                    showToast('Payment successful! Awaiting approval.');
+                }
+            } catch (error) {
+                console.error('Status check error:', error);
+            }
+        }
+
+        function retryPayment() {
+            clearInterval(checkInterval);
+            document.getElementById('pendingScreen').classList.remove('show');
+            document.getElementById('paymentFormScreen').style.display = 'block';
+
+            const payButton = document.getElementById('payButton');
+            payButton.disabled = false;
+            payButton.innerHTML = '<span>Pay</span>';
+        }
+
+        function goBack() {
+            window.history.back();
+        }
+
+        function goToDashboard() {
+            window.location.href = 'dashboard.html';
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadFeeAmount();
+            // Handle Pesapal callback redirect
+            const params = new URLSearchParams(window.location.search);
+            if (params.get('callback') === 'true' && params.get('OrderTrackingId')) {
+                orderTrackingId = params.get('OrderTrackingId');
+                document.getElementById('paymentFormScreen').style.display = 'none';
+                document.getElementById('pendingScreen').classList.add('show');
+                startStatusCheck();
+                showToast('Verifying your payment...');
+            }
+        });
+    </script>
+
+</body>
+
+</html>

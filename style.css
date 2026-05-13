@@ -1,0 +1,608 @@
+/* ============================================
+ XFIND - Main Stylesheet Deep Red / Hot Pink / Green Theme Mobile-First Design============================================*/
+
+/* CSS Variables - The "Color Palette" */
+:root {
+    --header-red: #8B0000;
+    --header-dark: #5C0000;
+    --pink-primary: #E6007E;
+    --pink-dark: #C4006A;
+    --pink-light: #FF1493;
+    --green-primary: #228B22;
+    --green-dark: #1A6B1A;
+    --green-light: #2E8B57;
+    --orange: #FF8C00;
+    --gold: #FFD700;
+    --white: #FFFFFF;
+    --off-white: #FFF0F5;
+    --gray-light: #F5F5F5;
+    --text-dark: #333333;
+
+    --radius-sm: 4px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+}
+
+/* Reset */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    background: var(--off-white);
+    color: var(--text-dark);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Mobile Container */
+.app-shell {
+    max-width: 480px;
+    margin: 0 auto;
+    min-height: 100vh;
+    background: var(--off-white);
+    position: relative;
+    overflow-x: hidden;
+}
+
+/* ============================================
+   HEADER - Deep Red Bar
+   ============================================ */
+.app-header {
+    background: var(--header-red);
+    padding: 12px 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.menu-btn {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 24px;
+    cursor: pointer;
+}
+
+.logo-text {
+    font-size: 24px;
+    font-weight: bold;
+    color: var(--gold);
+    letter-spacing: 2px;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+.header-actions {
+    display: flex;
+    gap: 16px;
+}
+
+.header-btn {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+/* ============================================
+   SIDEBAR MENU
+   ============================================ */
+.sidebar-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+    z-index: 200;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+}
+
+.sidebar-overlay.open {
+    opacity: 1;
+    pointer-events: all;
+}
+
+.sidebar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 280px;
+    background: var(--header-red);
+    transform: translateX(-100%);
+    transition: transform 0.3s ease;
+    overflow-y: auto;
+}
+
+.sidebar-overlay.open .sidebar {
+    transform: translateX(0);
+}
+
+.sidebar-header {
+    padding: 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.sidebar-logo {
+    font-size: 28px;
+    color: var(--gold);
+    font-weight: bold;
+}
+
+.sidebar-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 20px;
+    color: white;
+    text-decoration: none;
+    font-size: 15px;
+    transition: background 0.2s;
+}
+
+.sidebar-item:hover,
+.sidebar-item.active {
+    background: var(--pink-primary);
+}
+
+.sidebar-item .icon {
+    font-size: 20px;
+}
+
+/* ============================================
+   FILTER TABS - Hot Pink Pills
+   ============================================ */
+.filter-section {
+    background: white;
+    padding: 16px;
+    border-bottom: 1px solid #eee;
+}
+
+.filter-label {
+    font-size: 18px;
+    font-weight: bold;
+    color: var(--header-red);
+    margin-bottom: 12px;
+}
+
+.filter-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.filter-pill {
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    background: var(--pink-primary);
+    color: white;
+    transition: all 0.2s;
+}
+
+.filter-pill:hover {
+    background: var(--pink-dark);
+    transform: translateY(-1px);
+}
+
+.filter-pill.active {
+    background: var(--header-red);
+}
+
+.filter-pill.online::before {
+    content: '';
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    background: #00FF00;
+    border-radius: 50%;
+    margin-right: 6px;
+    box-shadow: 0 0 4px #00FF00;
+}
+
+/* ============================================
+   LOCATION BAR
+   ============================================ */
+.location-bar {
+    background: #1a1a2e;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+}
+
+.location-text {
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.location-dropdown {
+    color: white;
+    font-size: 12px;
+}
+
+/* ============================================
+   PROFILE GRID - The Main Display
+   ============================================ */
+.profile-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding: 10px;
+    padding-bottom: 80px;
+}
+
+/* ============================================
+   PROFILE CARD - Individual Cards
+   ============================================ */
+.profile-card {
+    background: white;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    display: flex;
+    flex-direction: column;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.profile-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.card-header {
+    background: var(--pink-primary);
+    padding: 6px 8px;
+    display: flex;
+    justify-content: space-between;
+}
+
+.media-badges {
+    display: flex;
+    gap: 6px;
+}
+
+.media-badge {
+    background: var(--pink-dark);
+    color: white;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 12px;
+}
+
+.premium-ribbon {
+    position: absolute;
+    top: 24px;
+    right: -28px;
+    width: 110px;
+    background: var(--orange);
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding: 4px 0;
+    text-align: center;
+    transform: rotate(45deg);
+    z-index: 5;
+}
+
+.card-image-wrap {
+    position: relative;
+    width: 100%;
+    padding-top: 120%;
+    background: #ddd;
+    overflow: hidden;
+}
+
+.card-image {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+}
+
+.card-badges {
+    position: absolute;
+    bottom: 8px;
+    left: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.badge-verified {
+    background: var(--green-primary);
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 4px;
+    text-transform: uppercase;
+}
+
+.badge-new {
+    background: var(--pink-primary);
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 4px;
+    text-transform: uppercase;
+}
+
+.card-info {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 40px 8px 8px;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.8), transparent);
+}
+
+.card-name {
+    font-size: 16px;
+    font-weight: 700;
+    color: white;
+}
+
+.card-location {
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.9);
+    margin-top: 2px;
+}
+
+.card-phone-section {
+    background: var(--pink-primary);
+    padding: 8px;
+    text-align: center;
+}
+
+.phone-label {
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.phone-number {
+    font-size: 14px;
+    color: white;
+    font-weight: 700;
+    font-family: monospace;
+}
+
+.call-button {
+    background: var(--green-primary);
+    color: white;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 12px;
+    border: none;
+    cursor: pointer;
+    text-align: center;
+    text-decoration: none;
+    display: block;
+}
+
+.call-button:hover {
+    background: var(--green-dark);
+}
+
+/* ============================================
+   BOTTOM NAVIGATION
+   ============================================ */
+.bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 480px;
+    background: white;
+    border-top: 1px solid #ddd;
+    display: flex;
+    z-index: 100;
+    box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 8px 0;
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    text-decoration: none;
+    color: #666;
+    transition: color 0.2s;
+}
+
+.nav-item:hover,
+.nav-item.active {
+    color: var(--pink-primary);
+}
+
+.nav-icon {
+    font-size: 22px;
+}
+
+.nav-label {
+    font-size: 10px;
+    margin-top: 2px;
+    font-weight: 500;
+}
+
+/* ============================================
+   TOAST NOTIFICATIONS
+   ============================================ */
+.toast {
+    position: fixed;
+    bottom: 90px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: rgba(0, 0, 0, 0.9);
+    color: white;
+    padding: 12px 24px;
+    border-radius: 24px;
+    font-size: 14px;
+    font-weight: 500;
+    z-index: 500;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s, transform 0.3s;
+    white-space: nowrap;
+}
+
+.toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+
+/* ============================================
+   LOADING SPINNER
+   ============================================ */
+.spinner {
+    width: 40px;
+    height: 40px;
+    border: 3px solid #f3f3f3;
+    border-top: 3px solid var(--pink-primary);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin: 20px auto;
+}
+
+@keyframes spin {
+    0% {
+        transform: rotate(0deg);
+    }
+
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+/* ============================================
+   EMPTY STATE
+   ============================================ */
+.empty-state {
+    grid-column: 1/-1;
+    text-align: center;
+    padding: 60px 20px;
+    color: #888;
+}
+
+.empty-state-icon {
+    font-size: 48px;
+    margin-bottom: 16px;
+}
+
+.empty-state-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--header-red);
+    margin-bottom: 8px;
+}
+
+/* ============================================
+   MODAL
+   ============================================ */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+    z-index: 300;
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+}
+
+.modal-overlay.open {
+    display: flex;
+}
+
+.modal-content {
+    background: white;
+    width: 100%;
+    max-width: 480px;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    padding: 20px;
+    animation: slideUp 0.3s ease;
+}
+
+@keyframes slideUp {
+    from {
+        transform: translateY(100%);
+    }
+
+    to {
+        transform: translateY(0);
+    }
+}
+
+.modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+}
+
+.modal-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--header-red);
+}
+
+.modal-close {
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: #666;
+}
+
+/* City List */
+.city-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.city-item {
+    padding: 14px;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: background 0.2s;
+}
+
+.city-item:hover {
+    background: #f5f5f5;
+}
+
+.city-item.selected {
+    background: var(--pink-primary);
+    color: white;
+}
+
+'' 

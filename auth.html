@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Login - XFIND</title>
+    <meta name="theme-color" content="#8B0000">
+
+    <!-- Google Sign-In SDK -->
+    <!-- This loads the Google Identity Services library. It works in standalone APKs
+         as long as the device has internet. No Play Store required. -->
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+
+    <style>
+        :root {
+            --header-red: #8B0000;
+            --pink-primary: #E6007E;
+            --pink-dark: #C4006A;
+            --green-primary: #228B22;
+            --white: #FFFFFF;
+            --off-white: #FFF0F5;
+            --bg-page: #FFF0F5;
+            --bg-shell: #FFF0F5;
+            --bg-tab-bar: #ffffff;
+            --bg-input: #ffffff;
+            --bg-type-card: #ffffff;
+            --border-color: #ddd;
+            --text-primary: #222;
+            --text-label: #555;
+            --text-muted: #888;
+            --tab-inactive: #888;
+        }
+        body.dark-mode {
+            --bg-page: #0f0f0f; --bg-shell: #141414; --bg-tab-bar: #1a1a1a;
+            --bg-input: #1e1e1e; --bg-type-card: #1e1e1e; --border-color: #333;
+            --text-primary: #f0f0f0; --text-label: #bbb; --text-muted: #666;
+            --tab-inactive: #666;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-page); min-height: 100vh; transition: background 0.3s;
+        }
+        .app-shell {
+            max-width: 480px; margin: 0 auto; background: var(--bg-shell);
+            min-height: 100vh; transition: background 0.3s;
+        }
+        .auth-header {
+            background: var(--header-red); padding: 16px;
+            display: flex; align-items: center; gap: 16px;
+        }
+        .back-btn {
+            width: 40px; height: 40px; border-radius: 50%;
+            background: rgba(255,255,255,0.15); border: none;
+            color: white; font-size: 20px; cursor: pointer;
+        }
+        .auth-title { font-size: 20px; font-weight: 700; color: white; }
+        .theme-toggle {
+            margin-left: auto; background: rgba(255,255,255,0.15);
+            border: none; color: white; width: 36px; height: 36px;
+            border-radius: 50%; font-size: 17px; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .tab-switcher {
+            display: flex; background: var(--bg-tab-bar);
+            border-bottom: 1px solid var(--border-color); transition: background 0.3s;
+        }
+        .auth-tab {
+            flex: 1; padding: 16px; text-align: center; font-size: 14px;
+            font-weight: 600; color: var(--tab-inactive); cursor: pointer;
+            border: none; background: none; border-bottom: 3px solid transparent;
+        }
+        .auth-tab.active { color: var(--pink-primary); border-bottom-color: var(--pink-primary); }
+        .form-panel { display: none; padding: 24px 16px; background: var(--bg-shell); }
+        .form-panel.active { display: block; }
+        .form-group { margin-bottom: 20px; }
+        .form-label { display: block; font-size: 13px; font-weight: 600; color: var(--text-label); margin-bottom: 8px; }
+        .form-input {
+            width: 100%; padding: 14px 16px; border: 1.5px solid var(--border-color);
+            border-radius: 8px; font-size: 15px; outline: none;
+            background: var(--bg-input); color: var(--text-primary);
+            transition: border-color 0.2s, background 0.3s, color 0.3s;
+        }
+        .form-input:focus { border-color: var(--pink-primary); }
+        .form-input.input-error { border-color: #e53e3e; }
+        .form-input.input-ok { border-color: var(--green-primary); }
+
+        /* ── Account Type Cards ── */
+        .account-types { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+        .type-card {
+            padding: 20px; border: 2px solid var(--border-color); border-radius: 8px;
+            text-align: center; cursor: pointer; transition: all 0.2s; position: relative;
+            background: var(--bg-type-card); color: var(--text-primary);
+        }
+        .type-card.selected { border-color: var(--pink-primary); background: #fff0f7; }
+        .type-check {
+            position: absolute; top: 8px; right: 8px; width: 20px; height: 20px;
+            background: var(--pink-primary); border-radius: 50%; color: white;
+            font-size: 12px; display: flex; align-items: center; justify-content: center; opacity: 0;
+        }
+        .type-card.selected .type-check { opacity: 1; }
+        .type-icon { font-size: 32px; margin-bottom: 8px; }
+        .type-name { font-size: 14px; font-weight: 600; }
+        .type-desc { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+
+        /* ── Gender ── */
+        .gender-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px; }
+        .gender-option {
+            padding: 16px; border: 1.5px solid var(--border-color); border-radius: 8px;
+            text-align: center; cursor: pointer; background: var(--bg-type-card); color: var(--text-primary);
+        }
+        .gender-option.selected { border-color: var(--pink-primary); background: #fff0f7; }
+        .gender-emoji { font-size: 28px; margin-bottom: 6px; }
+        .gender-label { font-size: 12px; font-weight: 500; }
+
+        /* ── Password strength meter ── */
+        .password-wrap { position: relative; }
+        .password-toggle {
+            position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+            background: none; border: none; font-size: 18px; cursor: pointer;
+        }
+        .strength-bar {
+            display: flex; gap: 4px; margin-top: 8px; height: 4px;
+        }
+        .strength-bar span {
+            flex: 1; border-radius: 4px; background: var(--border-color);
+            transition: background 0.3s;
+        }
+        .strength-bar span.weak   { background: #e53e3e; }
+        .strength-bar span.fair   { background: #e98a15; }
+        .strength-bar span.good   { background: #3182ce; }
+        .strength-bar span.strong { background: var(--green-primary); }
+        .strength-label {
+            font-size: 11px; margin-top: 4px; color: var(--text-muted);
+            min-height: 16px; transition: color 0.3s;
+        }
+        .pw-req {
+            font-size: 11px; color: var(--text-muted); margin-top: 6px;
+            line-height: 1.6;
+        }
+        .pw-req span { display: block; }
+        .pw-req span.met { color: var(--green-primary); }
+        .pw-req span.met::before { content: '✓ '; }
+        .pw-req span:not(.met)::before { content: '○ '; }
+
+        /* ── Buttons ── */
+        .btn-primary {
+            width: 100%; background: var(--pink-primary); color: white;
+            font-size: 15px; font-weight: 700; padding: 16px; border: none;
+            border-radius: 8px; cursor: pointer; transition: background 0.2s;
+        }
+        .btn-primary:hover { background: var(--pink-dark); }
+        .btn-primary:disabled { background: #ccc; cursor: not-allowed; }
+
+        /* ── Google Button ── */
+        .divider {
+            display: flex; align-items: center; gap: 12px;
+            margin: 20px 0; color: var(--text-muted); font-size: 13px;
+        }
+        .divider::before, .divider::after {
+            content: ''; flex: 1; height: 1px; background: var(--border-color);
+        }
+        .btn-google {
+            width: 100%; display: flex; align-items: center; justify-content: center;
+            gap: 12px; padding: 14px 16px; border: 1.5px solid var(--border-color);
+            border-radius: 8px; background: var(--bg-input); color: var(--text-primary);
+            font-size: 15px; font-weight: 600; cursor: pointer; transition: all 0.2s;
+            margin-bottom: 20px;
+        }
+        .btn-google:hover { border-color: #4285f4; background: #f0f4ff; }
+        .btn-google:disabled { opacity: 0.5; cursor: not-allowed; }
+        .google-icon { width: 20px; height: 20px; flex-shrink: 0; }
+
+        /* ── Phone Input ── */
+        .phone-wrap { display: flex; gap: 10px; }
+        .country-code {
+            width: 100px; padding: 14px; border: 1.5px solid var(--border-color);
+            border-radius: 8px; font-size: 14px; background: var(--bg-input); color: var(--text-primary);
+        }
+
+        /* ── Checkbox ── */
+        .checkbox-wrap { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 20px; }
+        .checkbox-wrap input { width: 18px; height: 18px; margin-top: 2px; }
+        .checkbox-wrap label { font-size: 13px; color: var(--text-label); line-height: 1.5; }
+        .checkbox-wrap a { color: var(--pink-primary); }
+
+        /* ── Forgot ── */
+        .forgot-link { text-align: right; margin-bottom: 20px; }
+        .forgot-link a { font-size: 13px; color: var(--pink-primary); text-decoration: none; }
+
+        /* ── OTP Screen ── */
+        .otp-screen { display: none; padding: 40px 24px; text-align: center; background: var(--bg-shell); }
+        .otp-screen.show { display: block; }
+        .otp-title { font-size: 24px; font-weight: 700; color: var(--header-red); margin-bottom: 8px; }
+        .otp-subtitle { font-size: 14px; color: var(--text-muted); margin-bottom: 8px; }
+        .otp-email-hint {
+            font-size: 13px; font-weight: 700; color: var(--text-primary);
+            background: var(--bg-type-card); border: 1px solid var(--border-color);
+            border-radius: 8px; padding: 10px 16px; margin-bottom: 24px; display: inline-block;
+        }
+        .otp-inputs { display: flex; justify-content: center; gap: 10px; margin-bottom: 8px; }
+        .otp-input {
+            width: 50px; height: 60px; border: 2px solid var(--border-color); border-radius: 8px;
+            text-align: center; font-size: 24px; font-weight: 700; outline: none;
+            background: var(--bg-input); color: var(--text-primary); transition: border-color 0.2s;
+        }
+        .otp-input:focus { border-color: var(--pink-primary); }
+        .otp-timer { font-size: 12px; color: var(--text-muted); margin-bottom: 16px; }
+        .otp-resend { font-size: 13px; color: var(--text-muted); margin-bottom: 24px; }
+        .otp-resend a { color: var(--pink-primary); font-weight: 600; cursor: pointer; }
+        .otp-resend a.disabled { color: var(--text-muted); pointer-events: none; }
+
+        /* ── Tier ── */
+        .tier-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+        .tier-card {
+            border: 2px solid var(--border-color); border-radius: 10px; padding: 14px;
+            text-align: center; cursor: pointer; background: var(--bg-type-card); color: var(--text-primary);
+            transition: all 0.2s;
+        }
+        .tier-card.selected { border-color: var(--pink-primary); }
+
+        /* ── Success Screen ── */
+        .success-screen { display: none; padding: 60px 24px; text-align: center; background: var(--bg-shell); }
+        .success-screen.show { display: block; }
+        .success-icon {
+            width: 80px; height: 80px; background: var(--green-primary); border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; font-size: 40px;
+            color: white; margin: 0 auto 24px;
+        }
+        .success-title { font-size: 28px; font-weight: 700; color: var(--header-red); margin-bottom: 8px; }
+        .success-message { font-size: 14px; color: var(--text-muted); margin-bottom: 32px; }
+
+        /* ── Pref Screen ── */
+        .pref-screen {
+            display: none; position: fixed; inset: 0;
+            background: linear-gradient(160deg, #8B0000 0%, #C4006A 60%, #E6007E 100%);
+            z-index: 999; flex-direction: column; align-items: center; justify-content: center;
+            padding: 32px 24px; text-align: center;
+        }
+        .pref-screen.show { display: flex; }
+        .pref-logo { font-size: 36px; font-weight: 900; color: #FFD700; letter-spacing: 3px; margin-bottom: 8px; }
+        .pref-headline { font-size: 26px; font-weight: 800; color: white; margin-bottom: 8px; line-height: 1.25; }
+        .pref-sub { font-size: 14px; color: rgba(255,255,255,.75); margin-bottom: 36px; }
+        .pref-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; width: 100%; max-width: 340px; margin-bottom: 20px; }
+        .pref-card {
+            background: rgba(255,255,255,.15); border: 2px solid rgba(255,255,255,.3);
+            border-radius: 16px; padding: 22px 12px; cursor: pointer; color: white; transition: all .22s;
+        }
+        .pref-card.selected { background: white; border-color: white; color: #8B0000; }
+        .pref-card-icon { font-size: 40px; margin-bottom: 10px; }
+        .pref-card-label { font-size: 15px; font-weight: 700; }
+        .pref-card-desc { font-size: 11px; opacity: .8; margin-top: 4px; }
+        .pref-continue-btn {
+            width: 100%; max-width: 340px; background: white; color: #8B0000;
+            border: none; padding: 16px; border-radius: 12px; font-size: 16px; font-weight: 800;
+            cursor: pointer; opacity: .5; pointer-events: none;
+        }
+        .pref-continue-btn.ready { opacity: 1; pointer-events: all; }
+        .pref-skip { margin-top: 14px; color: rgba(255,255,255,.6); font-size: 13px; cursor: pointer; text-decoration: underline; }
+
+        /* ── Wake Banner ── */
+        .wake-banner {
+            background: rgba(255,140,0,0.15); border: 1px solid rgba(255,140,0,0.4);
+            border-radius: 10px; margin: 8px 16px; padding: 10px 14px; display: none;
+            align-items: center; gap: 10px; font-size: 12px; color: #FF8C00;
+        }
+        .wake-banner.show { display: flex; }
+        .wake-spinner {
+            width: 14px; height: 14px; flex-shrink: 0;
+            border: 2px solid rgba(255,140,0,0.3); border-top-color: #FF8C00;
+            border-radius: 50%; animation: spin .8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ── Toast ── */
+        .toast {
+            position: fixed; bottom: 20px; left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: rgba(0,0,0,0.9); color: white; padding: 14px 28px;
+            border-radius: 30px; font-size: 14px; z-index: 9999; opacity: 0; transition: all 0.3s;
+            max-width: 90%; text-align: center;
+        }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+        .toast.success { background: #1a6b2a; }
+        .toast.error   { background: #9b1c1c; }
+    </style>
+</head>
+<body>
+<div class="app-shell">
+
+    <!-- Header -->
+    <header class="auth-header">
+        <button class="back-btn" onclick="goBack()">←</button>
+        <span class="auth-title">Account</span>
+        <button class="theme-toggle" onclick="toggleDarkMode()" id="themeBtn">🌙</button>
+    </header>
+
+    <!-- Wake Banner -->
+    <div class="wake-banner" id="wakeBanner">
+        <div class="wake-spinner"></div>
+        <span>Server is waking up — please wait ~30 seconds then try again.</span>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tab-switcher" id="tabSwitcher">
+        <button class="auth-tab active" onclick="switchTab('login', this)">Sign In</button>
+        <button class="auth-tab" onclick="switchTab('register', this)">Create Account</button>
+    </div>
+
+    <!-- ═══════════════ LOGIN PANEL ═══════════════ -->
+    <div class="form-panel active" id="loginPanel">
+
+        <!-- Google Sign-In -->
+        <button class="btn-google" id="googleLoginBtn" onclick="handleGoogleSignIn('client')">
+            <svg class="google-icon" viewBox="0 0 48 48">
+                <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+                <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+                <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+                <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+                <path fill="none" d="M0 0h48v48H0z"/>
+            </svg>
+            Continue with Google
+        </button>
+
+        <div class="divider">or sign in with email</div>
+
+        <form onsubmit="handleLogin(event)">
+            <div class="form-group">
+                <label class="form-label">Email</label>
+                <input type="email" class="form-input" id="loginEmail" placeholder="Enter your email" required autocomplete="email">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Password</label>
+                <div class="password-wrap">
+                    <input type="password" class="form-input" id="loginPassword" placeholder="Enter password" required autocomplete="current-password">
+                    <button type="button" class="password-toggle" onclick="togglePassword('loginPassword')">👁</button>
+                </div>
+            </div>
+            <div class="forgot-link">
+                <a href="#" onclick="showToast('Contact support to reset your password.')">Forgot password?</a>
+            </div>
+            <button type="submit" class="btn-primary" id="loginBtn">Sign In</button>
+        </form>
+    </div>
+
+    <!-- ═══════════════ REGISTER PANEL ═══════════════ -->
+    <div class="form-panel" id="registerPanel">
+
+        <!-- Google Sign-In -->
+        <button class="btn-google" id="googleRegisterBtn" onclick="handleGoogleSignIn('client')">
+            <svg class="google-icon" viewBox="0 0 48 48">
+                <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+                <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+                <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+                <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+                <path fill="none" d="M0 0h48v48H0z"/>
+            </svg>
+            Continue with Google
+        </button>
+
+        <div class="divider">or create account with email</div>
+
+        <form onsubmit="handleRegister(event)">
+
+            <!-- Account Type -->
+            <div class="form-group">
+                <label class="form-label">I want to join as</label>
+                <div class="account-types">
+                    <div class="type-card selected" data-type="client" onclick="selectType(this, 'client')">
+                        <div class="type-check">✓</div>
+                        <div class="type-icon">👤</div>
+                        <div class="type-name">Client</div>
+                        <div class="type-desc">Browse & book</div>
+                    </div>
+                    <div class="type-card" data-type="provider" onclick="selectType(this, 'provider')">
+                        <div class="type-check">✓</div>
+                        <div class="type-icon">⭐</div>
+                        <div class="type-name">Provider</div>
+                        <div class="type-desc">List services</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Full Name</label>
+                <input type="text" class="form-input" id="regName" placeholder="Enter your full name" required autocomplete="name">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Email</label>
+                <input type="email" class="form-input" id="regEmail" placeholder="Enter your email" required autocomplete="email"
+                    oninput="validateEmailLive(this)">
+                <div id="emailFeedback" style="font-size:11px;margin-top:4px;min-height:16px;color:#e53e3e;"></div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Phone Number</label>
+                <div class="phone-wrap">
+                    <select class="country-code">
+                        <option value="+256">🇺🇬 +256</option>
+                    </select>
+                    <input type="tel" class="form-input" id="regPhone" placeholder="700 000 000">
+                </div>
+            </div>
+
+            <!-- Gender — providers only -->
+            <div class="form-group" id="genderGroup" style="display:none">
+                <label class="form-label">Gender</label>
+                <div class="gender-grid">
+                    <div class="gender-option" data-gender="female" onclick="selectGender(this, 'female')">
+                        <div class="gender-emoji">👩</div>
+                        <div class="gender-label">Female</div>
+                    </div>
+                    <div class="gender-option" data-gender="male" onclick="selectGender(this, 'male')">
+                        <div class="gender-emoji">👨</div>
+                        <div class="gender-label">Male</div>
+                    </div>
+                    <div class="gender-option" data-gender="couple" onclick="selectGender(this, 'couple')">
+                        <div class="gender-emoji">👫</div>
+                        <div class="gender-label">Couple</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tier — providers only -->
+            <div class="form-group" id="tierGroup" style="display:none">
+                <label class="form-label">Choose Your Plan</label>
+                <div class="tier-grid">
+                    <div class="tier-card selected" id="tierStandard" onclick="selectTier(this,'standard')">
+                        <div style="font-size:24px">💼</div>
+                        <div style="font-weight:700;margin-top:6px">Standard</div>
+                        <div style="font-size:20px;font-weight:900;color:#8B0000;margin-top:4px">8,000 UGX</div>
+                        <div style="font-size:11px;color:#888">per year</div>
+                    </div>
+                    <div class="tier-card" id="tierPremium" onclick="selectTier(this,'premium')">
+                        <div style="font-size:24px">⭐</div>
+                        <div style="font-weight:700;margin-top:6px">Premium</div>
+                        <div style="font-size:20px;font-weight:900;color:#8B0000;margin-top:4px">12,000 UGX</div>
+                        <div style="font-size:11px;color:#888">per year • top listing</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Password with strength meter -->
+            <div class="form-group">
+                <label class="form-label">Password</label>
+                <div class="password-wrap">
+                    <input type="password" class="form-input" id="regPassword"
+                        placeholder="Min 8 chars, number, symbol" required minlength="8"
+                        autocomplete="new-password" oninput="checkStrength(this.value)">
+                    <button type="button" class="password-toggle" onclick="togglePassword('regPassword')">👁</button>
+                </div>
+                <div class="strength-bar">
+                    <span id="sb1"></span><span id="sb2"></span>
+                    <span id="sb3"></span><span id="sb4"></span>
+                </div>
+                <div class="strength-label" id="strengthLabel"></div>
+                <div class="pw-req" id="pwReq">
+                    <span id="req-len">At least 8 characters</span>
+                    <span id="req-upper">One uppercase letter (A–Z)</span>
+                    <span id="req-num">One number (0–9)</span>
+                    <span id="req-sym">One special character (!@#$...)</span>
+                </div>
+            </div>
+
+            <div class="checkbox-wrap">
+                <input type="checkbox" id="terms" required>
+                <label for="terms">I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a></label>
+            </div>
+
+            <button type="submit" class="btn-primary" id="registerBtn">Create Account</button>
+        </form>
+    </div>
+
+    <!-- ═══════════════ EMAIL OTP SCREEN ═══════════════ -->
+    <div class="otp-screen" id="otpScreen">
+        <div style="font-size:56px;margin-bottom:16px">📧</div>
+        <div class="otp-title">Check Your Email</div>
+        <div class="otp-subtitle">We sent a 6-digit code to</div>
+        <div class="otp-email-hint" id="otpEmailHint">your email</div>
+
+        <div class="otp-inputs">
+            <input type="text" class="otp-input" maxlength="1" inputmode="numeric" oninput="handleOtpInput(this,0)" onkeydown="handleOtpBack(event,0)">
+            <input type="text" class="otp-input" maxlength="1" inputmode="numeric" oninput="handleOtpInput(this,1)" onkeydown="handleOtpBack(event,1)">
+            <input type="text" class="otp-input" maxlength="1" inputmode="numeric" oninput="handleOtpInput(this,2)" onkeydown="handleOtpBack(event,2)">
+            <input type="text" class="otp-input" maxlength="1" inputmode="numeric" oninput="handleOtpInput(this,3)" onkeydown="handleOtpBack(event,3)">
+            <input type="text" class="otp-input" maxlength="1" inputmode="numeric" oninput="handleOtpInput(this,4)" onkeydown="handleOtpBack(event,4)">
+            <input type="text" class="otp-input" maxlength="1" inputmode="numeric" oninput="handleOtpInput(this,5)" onkeydown="handleOtpBack(event,5)">
+        </div>
+
+        <div class="otp-timer" id="otpTimer">Code expires in <strong id="otpCountdown">15:00</strong></div>
+
+        <div class="otp-resend">
+            Didn't get it? <a id="resendLink" onclick="resendOtp()">Resend code</a>
+        </div>
+
+        <button class="btn-primary" onclick="verifyOtp()">Verify Email</button>
+        <div style="margin-top:16px">
+            <a href="#" onclick="cancelOtp()" style="font-size:13px;color:var(--text-muted)">← Use a different email</a>
+        </div>
+    </div>
+
+    <!-- ═══════════════ SUCCESS SCREEN ═══════════════ -->
+    <div class="success-screen" id="successScreen">
+        <div class="success-icon">✓</div>
+        <div class="success-title" id="successTitle">Welcome!</div>
+        <div class="success-message" id="successMsg">Your account is ready.</div>
+        <button class="btn-primary" onclick="goHome()">Start Browsing</button>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+</div>
+
+<!-- ═══════════════ PREFERENCE SCREEN ═══════════════ -->
+<div class="pref-screen" id="prefScreen">
+    <div class="pref-logo">XFIND</div>
+    <div class="pref-headline">Who are you<br>interested in?</div>
+    <div class="pref-sub">We'll show you the right providers</div>
+    <div class="pref-grid">
+        <div class="pref-card" onclick="selectPref(this,'female')">
+            <div class="pref-card-icon">👩</div>
+            <div class="pref-card-label">Women</div>
+            <div class="pref-card-desc">Female providers</div>
+        </div>
+        <div class="pref-card" onclick="selectPref(this,'male')">
+            <div class="pref-card-icon">👨</div>
+            <div class="pref-card-label">Men</div>
+            <div class="pref-card-desc">Male providers</div>
+        </div>
+        <div class="pref-card" onclick="selectPref(this,'couple')">
+            <div class="pref-card-icon">👫</div>
+            <div class="pref-card-label">Couples</div>
+            <div class="pref-card-desc">Couple providers</div>
+        </div>
+        <div class="pref-card" onclick="selectPref(this,'all')">
+            <div class="pref-card-icon">🌐</div>
+            <div class="pref-card-label">Everyone</div>
+            <div class="pref-card-desc">Show me all</div>
+        </div>
+    </div>
+    <button class="pref-continue-btn" id="prefContinueBtn" onclick="confirmPref()">Continue →</button>
+    <div class="pref-skip" onclick="skipPref()">Skip for now</div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+// CONFIG
+// ═══════════════════════════════════════════════════════════════
+const API_URL = window.location.hostname === 'localhost'
+    ? 'http://localhost:5000/api'
+    : 'https://vibex3.onrender.com/api';
+
+// ⬇ Replace with your real Google Client ID from Google Cloud Console
+const GOOGLE_CLIENT_ID = 'YOUR_GOOGLE_CLIENT_ID_HERE.apps.googleusercontent.com';
+
+// ═══════════════════════════════════════════════════════════════
+// DISPOSABLE EMAIL DOMAINS (frontend copy — mirrors backend)
+// ═══════════════════════════════════════════════════════════════
+const DISPOSABLE_DOMAINS = new Set([
+    'mailinator.com','trashmail.com','guerrillamail.com','guerrillamail.info',
+    'guerrillamail.biz','guerrillamail.de','guerrillamail.net','guerrillamail.org',
+    '10minutemail.com','10minutemail.net','10minutemail.org','yopmail.com',
+    'yopmail.fr','tempmail.com','temp-mail.org','tempmail.net','tmpmail.net',
+    'tmpmail.org','tempinbox.com','throwam.com','mailnull.com','maildrop.cc',
+    'sharklasers.com','fakeinbox.com','mailnesia.com','discard.email',
+    'trashmail.at','trashmail.me','trashmail.io','trashmail.net','trashmail.org',
+    'trashmail.xyz','getairmail.com','mytrashmail.com','throwaway.email',
+    'mohmal.com','inboxbear.com','fakemail.net','spam4.me','spamgourmet.com',
+    'dispostable.com','tempr.email','grr.la','deadaddress.com','binkmail.com'
+]);
+
+function isDisposableEmail(email) {
+    if (!email.includes('@')) return false;
+    const domain = email.split('@')[1].toLowerCase();
+    return DISPOSABLE_DOMAINS.has(domain);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════════
+let selectedType   = 'client';
+let selectedGender = '';
+let selectedTier   = 'standard';
+let selectedPref   = null;
+let pendingUserId  = null;   // set after register, used for OTP verify
+let pendingMeta    = {};     // role/city/area/category for verify-email call
+let otpTimerInterval = null;
+
+// ═══════════════════════════════════════════════════════════════
+// THEME
+// ═══════════════════════════════════════════════════════════════
+(function() {
+    if (localStorage.getItem('xfind_theme') === 'dark') {
+        document.body.classList.add('dark-mode');
+        document.addEventListener('DOMContentLoaded', () => {
+            const btn = document.getElementById('themeBtn');
+            if (btn) btn.textContent = '☀️';
+        });
+    }
+})();
+
+function toggleDarkMode() {
+    const isDark = document.body.classList.toggle('dark-mode');
+    localStorage.setItem('xfind_theme', isDark ? 'dark' : 'light');
+    document.getElementById('themeBtn').textContent = isDark ? '☀️' : '🌙';
+}
+
+// ═══════════════════════════════════════════════════════════════
+// SERVER WAKE-UP PING
+// ═══════════════════════════════════════════════════════════════
+(async function pingServer() {
+    try {
+        const r = await fetch(API_URL + '/health', { signal: AbortSignal.timeout(5000) });
+        if (!r.ok) throw new Error();
+    } catch {
+        document.getElementById('wakeBanner').classList.add('show');
+        const iv = setInterval(async () => {
+            try {
+                const r2 = await fetch(API_URL + '/health', { signal: AbortSignal.timeout(5000) });
+                if (r2.ok) {
+                    clearInterval(iv);
+                    document.getElementById('wakeBanner').classList.remove('show');
+                    showToast('✅ Server ready!', 'success');
+                }
+            } catch {}
+        }, 5000);
+    }
+})();
+
+// ═══════════════════════════════════════════════════════════════
+// TAB SWITCHING
+// ═══════════════════════════════════════════════════════════════
+function switchTab(tab, btn) {
+    document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.form-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById(tab + 'Panel').classList.add('active');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// FORM SELECTION HELPERS
+// ═══════════════════════════════════════════════════════════════
+function selectType(card, type) {
+    selectedType = type;
+    document.querySelectorAll('.type-card').forEach(c => c.classList.remove('selected'));
+    card.classList.add('selected');
+    document.getElementById('genderGroup').style.display = type === 'provider' ? 'block' : 'none';
+    document.getElementById('tierGroup').style.display   = type === 'provider' ? 'block' : 'none';
+    // Update Google button role
+    document.getElementById('googleRegisterBtn').onclick = () => handleGoogleSignIn(type);
+}
+
+function selectGender(option, gender) {
+    selectedGender = gender;
+    document.querySelectorAll('.gender-option').forEach(o => o.classList.remove('selected'));
+    option.classList.add('selected');
+}
+
+function selectTier(card, tier) {
+    selectedTier = tier;
+    document.getElementById('tierStandard').classList.toggle('selected', tier === 'standard');
+    document.getElementById('tierPremium').classList.toggle('selected', tier === 'premium');
+}
+
+function togglePassword(id) {
+    const input = document.getElementById(id);
+    input.type = input.type === 'password' ? 'text' : 'password';
+}
+
+// ═══════════════════════════════════════════════════════════════
+// LIVE EMAIL VALIDATION (disposable check)
+// ═══════════════════════════════════════════════════════════════
+function validateEmailLive(input) {
+    const val = input.value.trim();
+    const fb  = document.getElementById('emailFeedback');
+    if (!val || !val.includes('@')) { fb.textContent = ''; input.classList.remove('input-error','input-ok'); return; }
+
+    if (isDisposableEmail(val)) {
+        fb.textContent = '⚠ Disposable emails are not allowed. Use a real email address.';
+        input.classList.add('input-error');
+        input.classList.remove('input-ok');
+    } else {
+        fb.textContent = '';
+        input.classList.remove('input-error');
+        input.classList.add('input-ok');
+    }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// PASSWORD STRENGTH METER
+// ═══════════════════════════════════════════════════════════════
+function checkStrength(pw) {
+    const checks = {
+        len:   pw.length >= 8,
+        upper: /[A-Z]/.test(pw),
+        num:   /[0-9]/.test(pw),
+        sym:   /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?`~]/.test(pw)
+    };
+
+    // Requirement labels
+    document.getElementById('req-len').classList.toggle('met', checks.len);
+    document.getElementById('req-upper').classList.toggle('met', checks.upper);
+    document.getElementById('req-num').classList.toggle('met', checks.num);
+    document.getElementById('req-sym').classList.toggle('met', checks.sym);
+
+    const score = Object.values(checks).filter(Boolean).length;
+    const bars  = ['sb1','sb2','sb3','sb4'];
+    const levels = ['', 'weak', 'fair', 'good', 'strong'];
+    const labels = ['', 'Too weak', 'Fair', 'Good', 'Strong ✓'];
+    const colors = ['', '#e53e3e', '#e98a15', '#3182ce', '#228B22'];
+
+    bars.forEach((id, i) => {
+        const el = document.getElementById(id);
+        el.className = '';
+        if (i < score) el.classList.add(levels[score]);
+    });
+
+    const lbl = document.getElementById('strengthLabel');
+    lbl.textContent = pw.length > 0 ? labels[score] : '';
+    lbl.style.color = colors[score];
+}
+
+// ═══════════════════════════════════════════════════════════════
+// GOOGLE SIGN-IN
+// ═══════════════════════════════════════════════════════════════
+function handleGoogleSignIn(role) {
+    // Google Identity Services popup flow
+    if (typeof google === 'undefined' || !google.accounts) {
+        showToast('Google Sign-In is loading… please try again in a moment.', 'error');
+        return;
+    }
+
+    const client = google.accounts.oauth2.initTokenClient({
+        client_id: GOOGLE_CLIENT_ID,
+        scope: 'openid email profile',
+        callback: () => {} // handled below
+    });
+
+    // Use the newer ID token approach
+    google.accounts.id.initialize({
+        client_id: GOOGLE_CLIENT_ID,
+        callback: (response) => googleAuthCallback(response, role),
+        auto_select: false,
+        cancel_on_tap_outside: true
+    });
+
+    google.accounts.id.prompt((notification) => {
+        // If One Tap is suppressed (e.g. APK/WebView), fall back to popup
+        if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
+            google.accounts.id.renderButton(
+                document.createElement('div'), // temp container
+                { theme: 'outline', size: 'large' }
+            );
+            // Force sign-in for WebView environments (standalone APK)
+            signInWithGooglePopup(role);
+        }
+    });
+}
+
+async function signInWithGooglePopup(role) {
+    // For standalone APKs / WebViews where One Tap doesn't work,
+    // open a popup window that redirects back with the credential.
+    // This requires your Netlify URL in the Google Cloud Console origins.
+    const params = new URLSearchParams({
+        client_id:     GOOGLE_CLIENT_ID,
+        redirect_uri:  window.location.origin + '/auth.html',
+        response_type: 'token id_token',
+        scope:         'openid email profile',
+        nonce:         Math.random().toString(36).slice(2)
+    });
+
+    const popup = window.open(
+        'https://accounts.google.com/o/oauth2/v2/auth?' + params,
+        'google-signin', 'width=500,height=600,scrollbars=yes'
+    );
+
+    // Listen for the popup to return an id_token in the hash
+    const interval = setInterval(() => {
+        try {
+            if (!popup || popup.closed) { clearInterval(interval); return; }
+            const hash = popup.location.hash;
+            if (hash) {
+                clearInterval(interval);
+                popup.close();
+                const p = new URLSearchParams(hash.slice(1));
+                const idToken = p.get('id_token');
+                if (idToken) {
+                    googleAuthCallback({ credential: idToken }, role);
+                } else {
+                    showToast('Google sign-in cancelled.', 'error');
+                }
+            }
+        } catch {}
+    }, 500);
+}
+
+async function googleAuthCallback(response, role) {
+    const idToken = response.credential;
+    if (!idToken) { showToast('Google sign-in failed. Please try again.', 'error'); return; }
+
+    const btns = document.querySelectorAll('.btn-google');
+    btns.forEach(b => { b.disabled = true; b.textContent = 'Signing in…'; });
+
+    try {
+        const res  = await fetch(`${API_URL}/auth/google`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ idToken, role, city: 'Kampala' })
+        });
+        const data = await res.json();
+
+        if (data.success) {
+            saveSession(data.token, data.user);
+            showToast(data.message || 'Signed in with Google!', 'success');
+            setTimeout(() => redirectAfterLogin(data.user), 800);
+        } else {
+            showToast(data.message || 'Google sign-in failed.', 'error');
+        }
+    } catch (err) {
+        showToast('Network error. Please check your connection.', 'error');
+    } finally {
+        btns.forEach(b => { b.disabled = false; b.innerHTML = `<svg class="google-icon" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg> Continue with Google`; });
+    }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// EMAIL / PASSWORD LOGIN
+// ═══════════════════════════════════════════════════════════════
+async function handleLogin(e) {
+    e.preventDefault();
+    const btn = document.getElementById('loginBtn');
+    btn.disabled = true; btn.textContent = 'Signing in…';
+
+    try {
+        const res  = await fetch(`${API_URL}/auth/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                email:    document.getElementById('loginEmail').value.trim(),
+                password: document.getElementById('loginPassword').value
+            })
+        });
+        const data = await res.json();
+
+        if (data.success) {
+            saveSession(data.token, data.user);
+            showToast('Welcome back!', 'success');
+            setTimeout(() => redirectAfterLogin(data.user), 800);
+        } else if (data.requiresVerification) {
+            // Account exists but email not verified — jump to OTP screen
+            pendingUserId = data.userId;
+            pendingMeta   = { role: data.user?.role || 'client' };
+            showOtpScreen(document.getElementById('loginEmail').value.trim());
+            showToast('Check your email — we sent a new verification code.', 'success');
+        } else {
+            showToast(data.message || 'Login failed.', 'error');
+        }
+    } catch {
+        showToast('Cannot reach server. Check your internet.', 'error');
+    } finally {
+        btn.disabled = false; btn.textContent = 'Sign In';
+    }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// REGISTER
+// ═══════════════════════════════════════════════════════════════
+async function handleRegister(e) {
+    e.preventDefault();
+
+    const email    = document.getElementById('regEmail').value.trim();
+    const password = document.getElementById('regPassword').value;
+
+    // Client-side guards (backend also checks these)
+    if (isDisposableEmail(email)) {
+        showToast('Please use a real email address, not a disposable one.', 'error');
+        return;
+    }
+
+    // Password strength
+    const checks = {
+        len:   password.length >= 8,
+        upper: /[A-Z]/.test(password),
+        num:   /[0-9]/.test(password),
+        sym:   /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?`~]/.test(password)
+    };
+    if (!checks.len)   { showToast('Password must be at least 8 characters.', 'error'); return; }
+    if (!checks.upper) { showToast('Password needs at least one uppercase letter.', 'error'); return; }
+    if (!checks.num)   { showToast('Password needs at least one number.', 'error'); return; }
+    if (!checks.sym)   { showToast('Password needs at least one special character (!@#$...).', 'error'); return; }
+
+    if (selectedType === 'provider' && !selectedGender) {
+        showToast('Please select your gender.', 'error'); return;
+    }
+
+    const btn = document.getElementById('registerBtn');
+    btn.disabled = true; btn.textContent = 'Creating account…';
+
+    const phone = document.getElementById('regPhone').value.trim();
+
+    try {
+        const res  = await fetch(`${API_URL}/auth/register`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                name:        document.getElementById('regName').value.trim(),
+                email,
+                phone:       phone ? '+256' + phone.replace(/^0/, '').replace(/\s/g, '') : undefined,
+                password,
+                role:        selectedType,
+                gender:      selectedGender,
+                providerTier: selectedTier,
+                city:        'Kampala',
+                area:        'Central',
+                category:    null
+            })
+        });
+        const data = await res.json();
+
+        if (data.success || data.requiresVerification) {
+            pendingUserId = data.userId;
+            pendingMeta   = data._meta || { role: selectedType };
+            showOtpScreen(email);
+            showToast('Account created! Check your email for a verification code.', 'success');
+        } else {
+            showToast(data.message || 'Registration failed.', 'error');
+        }
+    } catch {
+        showToast('Cannot reach server. Check your internet.', 'error');
+    } finally {
+        btn.disabled = false; btn.textContent = 'Create Account';
+    }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// OTP SCREEN
+// ═══════════════════════════════════════════════════════════════
+function showOtpScreen(email) {
+    document.getElementById('registerPanel').style.display = 'none';
+    document.getElementById('loginPanel').style.display    = 'none';
+    document.getElementById('tabSwitcher').style.display   = 'none';
+    document.getElementById('otpEmailHint').textContent    = email;
+    document.getElementById('otpScreen').classList.add('show');
+    document.querySelectorAll('.otp-input')[0].focus();
+    startOtpTimer(15 * 60); // 15 minutes
+}
+
+function handleOtpInput(input, index) {
+    // Accept only digits
+    input.value = input.value.replace(/\D/g, '');
+    if (input.value && index < 5) {
+        document.querySelectorAll('.otp-input')[index + 1].focus();
+    }
+    // Auto-submit when all 6 are filled
+    const all = Array.from(document.querySelectorAll('.otp-input'));
+    if (all.every(i => i.value)) verifyOtp();
+}
+
+function handleOtpBack(e, index) {
+    if (e.key === 'Backspace') {
+        const inputs = document.querySelectorAll('.otp-input');
+        if (!inputs[index].value && index > 0) {
+            inputs[index - 1].focus();
+            inputs[index - 1].value = '';
+        }
+    }
+}
+
+function startOtpTimer(seconds) {
+    clearInterval(otpTimerInterval);
+    const resendLink = document.getElementById('resendLink');
+    resendLink.classList.add('disabled');
+
+    otpTimerInterval = setInterval(() => {
+        const m = String(Math.floor(seconds / 60)).padStart(2, '0');
+        const s = String(seconds % 60).padStart(2, '0');
+        document.getElementById('otpCountdown').textContent = `${m}:${s}`;
+        seconds--;
+
+        if (seconds < 0) {
+            clearInterval(otpTimerInterval);
+            document.getElementById('otpTimer').textContent = 'Code has expired.';
+            resendLink.classList.remove('disabled');
+        }
+
+        // Enable resend after 60s
+        if (seconds <= (15 * 60) - 60) {
+            resendLink.classList.remove('disabled');
+        }
+    }, 1000);
+}
+
+async function verifyOtp() {
+    const inputs = document.querySelectorAll('.otp-input');
+    const otp    = Array.from(inputs).map(i => i.value).join('');
+
+    if (otp.length !== 6) { showToast('Please enter all 6 digits.', 'error'); return; }
+    if (!pendingUserId)   { showToast('Session expired. Please register again.', 'error'); return; }
+
+    try {
+        const res  = await fetch(`${API_URL}/auth/verify-email`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                userId: pendingUserId,
+                otp,
+                role:     pendingMeta?.role,
+                city:     pendingMeta?.city,
+                area:     pendingMeta?.area,
+                category: pendingMeta?.category
+            })
+        });
+        const data = await res.json();
+
+        if (data.success) {
+            clearInterval(otpTimerInterval);
+            saveSession(data.token, data.user);
+            showSuccessScreen(data.user);
+        } else {
+            showToast(data.message || 'Incorrect code. Try again.', 'error');
+            inputs.forEach(i => { i.value = ''; i.style.borderColor = '#e53e3e'; });
+            inputs[0].focus();
+            setTimeout(() => inputs.forEach(i => i.style.borderColor = ''), 1500);
+        }
+    } catch {
+        showToast('Network error. Please try again.', 'error');
+    }
+}
+
+async function resendOtp() {
+    if (!pendingUserId) return;
+
+    try {
+        const res  = await fetch(`${API_URL}/auth/resend-otp`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ userId: pendingUserId })
+        });
+        const data = await res.json();
+
+        if (data.success) {
+            showToast('New code sent! Check your email.', 'success');
+            startOtpTimer(15 * 60);
+            document.querySelectorAll('.otp-input').forEach(i => i.value = '');
+            document.querySelectorAll('.otp-input')[0].focus();
+        } else {
+            showToast(data.message || 'Failed to resend.', 'error');
+        }
+    } catch {
+        showToast('Network error.', 'error');
+    }
+}
+
+function cancelOtp() {
+    clearInterval(otpTimerInterval);
+    document.getElementById('otpScreen').classList.remove('show');
+    document.getElementById('tabSwitcher').style.display = 'flex';
+    document.getElementById('registerPanel').style.display = '';
+    document.getElementById('loginPanel').style.display    = '';
+    switchTab('register', document.querySelectorAll('.auth-tab')[1]);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// SESSION — Save & Redirect
+// ═══════════════════════════════════════════════════════════════
+function saveSession(token, user) {
+    // Stored in localStorage — persists across app sessions (acts like xfind_pref)
+    localStorage.setItem('token', token);
+    localStorage.setItem('user', JSON.stringify(user));
+}
+
+function redirectAfterLogin(user) {
+    if (user.role === 'admin')    return (window.location.href = 'admin.html');
+    if (user.role === 'provider') return (window.location.href = 'my-profile.html');
+    // Client: show preference screen if not set
+    if (!localStorage.getItem('xfind_pref')) { showPrefScreen(); return; }
+    window.location.href = 'index.html';
+}
+
+// ═══════════════════════════════════════════════════════════════
+// SUCCESS SCREEN
+// ═══════════════════════════════════════════════════════════════
+function showSuccessScreen(user) {
+    document.getElementById('otpScreen').classList.remove('show');
+    const screen = document.getElementById('successScreen');
+    const isProvider = user?.role === 'provider';
+
+    document.getElementById('successTitle').textContent = `Welcome, ${user?.name?.split(' ')[0] || ''}!`;
+    document.getElementById('successMsg').textContent = isProvider
+        ? 'Your email is verified. Complete payment to get listed.'
+        : 'Your email is verified. Start browsing!';
+
+    screen.classList.add('show');
+
+    if (isProvider) {
+        setTimeout(() => (window.location.href = 'payment.html'), 2500);
+    }
+}
+
+function goHome() {
+    const user = JSON.parse(localStorage.getItem('user') || '{}');
+    redirectAfterLogin(user);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// PREFERENCE SCREEN
+// ═══════════════════════════════════════════════════════════════
+function showPrefScreen() {
+    document.getElementById('prefScreen').classList.add('show');
+}
+
+function selectPref(card, pref) {
+    document.querySelectorAll('.pref-card').forEach(c => c.classList.remove('selected'));
+    card.classList.add('selected');
+    selectedPref = pref;
+    document.getElementById('prefContinueBtn').classList.add('ready');
+}
+
+function confirmPref() {
+    if (!selectedPref) return;
+    localStorage.setItem('xfind_pref', selectedPref);
+    document.getElementById('prefScreen').classList.remove('show');
+    window.location.href = selectedPref === 'all' ? 'index.html' : `index.html?filter=${selectedPref}`;
+}
+
+function skipPref() {
+    localStorage.setItem('xfind_pref', 'all');
+    document.getElementById('prefScreen').classList.remove('show');
+    window.location.href = 'index.html';
+}
+
+// ═══════════════════════════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════════════════════════
+let toastTimer = null;
+function showToast(message, type = '') {
+    const toast = document.getElementById('toast');
+    toast.textContent = message;
+    toast.className   = 'toast show' + (type ? ' ' + type : '');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 3500);
+}
+
+function goBack() { window.history.back(); }
+</script>
+</body>
+</html>
